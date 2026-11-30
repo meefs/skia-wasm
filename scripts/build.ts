@@ -14,9 +14,10 @@ import { PackageRoot, prepareSkia } from "./skia";
 const Lib = path.join(Dist, "lib");
 
 /**
- * The type declarations, one file per source file. The package is an ES
- * module, where a relative import names a file with its extension: the
- * source says "./canvas", so the declarations are made to say "./canvas.js".
+ * The type declarations, one file per source file, and the ones written by
+ * hand for skia-wasm.js. The package is an ES module, where a relative
+ * import names a file with its extension: the source says "./canvas", so
+ * the declarations are made to say "./canvas.js".
  */
 const declarations = () => {
   for (const file of fs.readdirSync(Lib)) {
@@ -28,6 +29,11 @@ const declarations = () => {
     path.join(PackageRoot, "node_modules", ".bin", "tsc"),
     ["--project", path.join(PackageRoot, "tsconfig.build.json")],
     { stdio: "inherit" }
+  );
+  // tsc reads a declaration file, and does not copy it.
+  fs.copyFileSync(
+    path.join(PackageRoot, "src", "ts", "skia-wasm.d.ts"),
+    path.join(Lib, "skia-wasm.d.ts")
   );
   const emitted = fs.readdirSync(Lib).filter((file) => file.endsWith(".d.ts"));
   for (const file of emitted) {

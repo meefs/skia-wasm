@@ -71,4 +71,4 @@ export type {
   UniformValues,
 } from "./resources";
 
-export type { ModuleFactory, WasmModule } from "./module";
+export type { ModuleFactory, ModuleOptions, WasmModule } from "./module";

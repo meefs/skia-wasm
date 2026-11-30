@@ -21,6 +21,27 @@ export interface WasmModule extends Exports {
 
 export type ModuleFactory<M extends WasmModule = WasmModule> = () => Promise<M>;
 
+/**
+ * What skia-wasm.js can be given when it makes the module. See
+ * skia-wasm.d.ts, the types of that file.
+ */
+export interface ModuleOptions {
+  /**
+   * The bytes of skia-wasm.wasm, for where the module cannot fetch them:
+   * Node, or a bundle that carries them.
+   */
+  wasmBinary?: ArrayBuffer | ArrayBufferView;
+  /**
+   * Where a file of the module is, given its name ("skia-wasm.wasm") and
+   * the folder that skia-wasm.js was loaded from.
+   */
+  locateFile?: (file: string, directory: string) => string;
+  /** Receives what the module writes to its standard output. */
+  print?: (text: string) => void;
+  /** Receives what the module writes to its standard error. */
+  printErr?: (text: string) => void;
+}
+
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 

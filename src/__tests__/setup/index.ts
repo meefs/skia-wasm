@@ -10,6 +10,7 @@ import { fileURLToPath } from "url";
 import { create, globals } from "webgpu";
 
 import type * as Library from "../../ts";
+import type * as ModuleFile from "../../ts/skia-wasm";
 
 import type { Pixels } from "./snapshots";
 
@@ -37,11 +38,6 @@ export interface Setup {
 // device is in use, the process crashes.
 let gpu: GPU | undefined;
 
-/** What the JavaScript that Emscripten made takes; the types leave it out. */
-type Factory = (options: {
-  wasmBinary: Uint8Array;
-}) => ReturnType<Library.ModuleFactory>;
-
 export const setup = async (): Promise<Setup> => {
   // GPUBufferUsage and the classes, which the glue of Emscripten looks for.
   Object.assign(globalThis, globals);
@@ -67,7 +63,7 @@ export const setup = async (): Promise<Setup> => {
   const library = (await import(path.join(Lib, "index.js"))) as typeof Library;
   const { default: factory } = (await import(
     path.join(Lib, "skia-wasm.js")
-  )) as { default: Factory };
+  )) as typeof ModuleFile;
   // The module is built for the web, where it fetches its wasm.
   const wasmBinary = fs.readFileSync(path.join(Lib, "skia-wasm.wasm"));
   const sk = await library.Skia.init({

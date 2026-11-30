@@ -35,7 +35,10 @@
       "types": "./dist/lib/index.d.ts",
       "default": "./dist/lib/index.js"
     },
-    "./skia-wasm.js": "./dist/lib/skia-wasm.js",
+    "./skia-wasm.js": {
+      "types": "./dist/lib/skia-wasm.d.ts",
+      "default": "./dist/lib/skia-wasm.js"
+    },
     "./skia-wasm.wasm": "./dist/lib/skia-wasm.wasm",
     "./package.json": "./package.json"
   },
