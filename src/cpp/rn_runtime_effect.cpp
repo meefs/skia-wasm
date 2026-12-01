@@ -1,7 +1,7 @@
 /*
  * Runtime effects of React Native Skia's web API: SkRuntimeEffect* with one
- * reference (sk_unref), which the recorder also reads from a prop. Uniforms
- * are laid out as React Native Skia's native JsiSkRuntimeEffect does.
+ * reference (sk_unref). Uniforms are laid out as React Native Skia's native
+ * JsiSkRuntimeEffect does.
  */
 #include <cstdint>
 #include <cstring>
@@ -19,7 +19,7 @@
 #include "include/effects/SkRuntimeEffect.h"
 
 #include "immediate.h"
-#include "rnskia/api/RuntimeEffectUniform.h"
+#include "rn_uniforms.h"
 
 namespace rnruntimeeffect {
 

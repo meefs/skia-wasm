@@ -1,8 +1,8 @@
 /*
  * React Native Skia's Skottie animations. A wrapper's pointer is a
- * skwasm::SkottieObject* (the recorder draws its _animation); it is the base
- * of an rnskottie::Animation, which also keeps the resource provider and the
- * properties that the API reads and writes (sk_skottie_delete).
+ * skwasm::SkottieObject*, the base of an rnskottie::Animation, which also
+ * keeps the resource provider and the properties that the API reads and
+ * writes (sk_skottie_delete).
  */
 #include <cmath>
 #include <cstdint>
@@ -30,7 +30,16 @@
 
 #include "immediate.h"
 #include "rn_skresources.h"
-#include "rnskia-web/RNWebObjects.h"
+
+namespace skwasm {
+
+// The layout of React Native Skia's native JsiSkSkottie.
+struct SkottieObject {
+  sk_sp<skottie::Animation> _animation;
+  sk_sp<skottie::SlotManager> slotManager;
+};
+
+}  // namespace skwasm
 
 namespace rnskottie {
 

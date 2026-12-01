@@ -1,7 +1,11 @@
+/*
+ * From React Native Skia (packages/skia/cpp/api/CustomBlendModes.h), with
+ * toBlendMode() returning nothing instead of throwing: this module is built
+ * without exceptions.
+ */
 #pragma once
 
-#include <stdexcept>
-#include <string>
+#include <optional>
 
 #include "include/core/SkBlender.h"
 #include "include/core/SkPaint.h"
@@ -74,11 +78,10 @@ inline void applyBlendMode(SkPaint &paint, int blendModeValue) {
 // drawAtlas, drawColor). The custom blend modes above only go through a paint
 // (applyBlendMode), so they - and any other out of range value - are rejected
 // instead of being cast blindly.
-inline SkBlendMode toBlendMode(double blendModeValue) {
+inline std::optional<SkBlendMode> toBlendMode(double blendModeValue) {
   auto value = static_cast<int>(blendModeValue);
   if (value < 0 || value > static_cast<int>(SkBlendMode::kLastMode)) {
-    throw std::invalid_argument("Unsupported blend mode: " +
-                                std::to_string(value));
+    return std::nullopt;
   }
   return static_cast<SkBlendMode>(value);
 }

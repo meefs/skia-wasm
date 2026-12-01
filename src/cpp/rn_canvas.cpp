@@ -5,6 +5,8 @@
  * Colors given per vertex or per sprite are SkColor (ARGB, unpremultiplied).
  */
 #include <cstdint>
+#include <optional>
+#include <string>
 
 #include <emscripten/emscripten.h>
 
@@ -21,8 +23,8 @@
 #include "include/core/SkVertices.h"
 
 #include "immediate.h"
-#include "rnskia/api/CustomBlendModes.h"
-#include "rnskia/rnskia/RNSkAtlas.h"
+#include "rn_atlas.h"
+#include "rn_blend_modes.h"
 
 namespace rncanvas {
 
@@ -42,6 +44,16 @@ inline SkRect rectOf(const float* r) {
 
 inline SkRRect roundedRectOf(const float* r) {
   return skwasm::roundedRectOf(r[0], r[1], r[2] - r[0], r[3] - r[1], r + 4);
+}
+
+// A blend mode for the entry points that take an SkBlendMode, or nothing
+// with the error in sk_last_error().
+inline std::optional<SkBlendMode> blendModeOf(int mode) {
+  const auto blendMode = RNSkia::toBlendMode(mode);
+  if (!blendMode) {
+    skwasm::setError("Unsupported blend mode: " + std::to_string(mode));
+  }
+  return blendMode;
 }
 
 }  // namespace rncanvas
@@ -115,13 +127,12 @@ EMSCRIPTEN_KEEPALIVE int sk_canvas_draw_vertices(SkCanvas* canvas,
                                                  const SkVertices* vertices,
                                                  int mode,
                                                  const SkPaint* paint) {
-  try {
-    canvas->drawVertices(vertices, RNSkia::toBlendMode(mode), *paint);
-    return 1;
-  } catch (const std::exception& error) {
-    skwasm::setError(error.what());
+  const auto blendMode = rncanvas::blendModeOf(mode);
+  if (!blendMode) {
     return 0;
   }
+  canvas->drawVertices(vertices, *blendMode, *paint);
+  return 1;
 }
 
 // `cubics` is twelve points, `colors` four SkColor or null, `texs` four
@@ -132,15 +143,13 @@ EMSCRIPTEN_KEEPALIVE int sk_canvas_draw_patch(SkCanvas* canvas,
                                               const SkPoint* texs,
                                               int mode,
                                               const SkPaint* paint) {
-  try {
-    const SkBlendMode blendMode = RNSkia::toBlendMode(mode);
-    canvas->drawPatch(cubics, colors, texs, blendMode,
-                      paint ? *paint : SkPaint());
-    return 1;
-  } catch (const std::exception& error) {
-    skwasm::setError(error.what());
+  const auto blendMode = rncanvas::blendModeOf(mode);
+  if (!blendMode) {
     return 0;
   }
+  canvas->drawPatch(cubics, colors, texs, *blendMode,
+                    paint ? *paint : SkPaint());
+  return 1;
 }
 
 // `count` sprites: `rects` four floats each (left, top, right, bottom),
@@ -163,20 +172,18 @@ EMSCRIPTEN_KEEPALIVE int sk_canvas_draw_atlas(SkCanvas* canvas,
     skwasm::setError("The image was released.");
     return 0;
   }
-  try {
-    const SkBlendMode blendMode = RNSkia::toBlendMode(mode);
-    const size_t n = static_cast<size_t>(count);
-    RNSkia::drawAtlasAsVertices(
-        canvas, atlas.get(),
-        SkSpan(reinterpret_cast<const SkRSXform*>(xforms), n),
-        SkSpan(reinterpret_cast<const SkRect*>(rects), n),
-        SkSpan(colors, colors ? n : 0), blendMode,
-        rncanvas::samplingOf(filter, mipmap, B, C), paint);
-    return 1;
-  } catch (const std::exception& error) {
-    skwasm::setError(error.what());
+  const auto blendMode = rncanvas::blendModeOf(mode);
+  if (!blendMode) {
     return 0;
   }
+  const size_t n = static_cast<size_t>(count);
+  RNSkia::drawAtlasAsVertices(
+      canvas, atlas.get(),
+      SkSpan(reinterpret_cast<const SkRSXform*>(xforms), n),
+      SkSpan(reinterpret_cast<const SkRect*>(rects), n),
+      SkSpan(colors, colors ? n : 0), *blendMode,
+      rncanvas::samplingOf(filter, mipmap, B, C), paint);
+  return 1;
 }
 
 // What the canvas shows, from the surface it draws into, as an image (a

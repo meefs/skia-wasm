@@ -51,7 +51,6 @@
   "scripts": {
     "prepare-skia": "tsx scripts/skia.ts",
     "generate-exports": "tsx scripts/generate-exports.ts",
-    "sync-rnskia": "tsx scripts/sync-rnskia.ts",
     "check-cpp": "tsx scripts/check-cpp.ts",
     "build": "tsx scripts/build.ts",
     "build-bench": "tsx scripts/build-bench.ts",

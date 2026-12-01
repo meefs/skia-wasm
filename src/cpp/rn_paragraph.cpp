@@ -10,7 +10,6 @@
 #include <cstdint>
 #include <cstring>
 #include <memory>
-#include <stdexcept>
 #include <vector>
 
 #include <emscripten/emscripten.h>
@@ -32,7 +31,15 @@
 #include "modules/skunicode/include/SkUnicode_libgrapheme.h"
 
 #include "immediate.h"
-#include "rnskia-web/RNWebObjects.h"
+
+namespace skwasm {
+
+// What a Paragraph wrapper's pointer is.
+struct ParagraphObject {
+  std::shared_ptr<skia::textlayout::Paragraph> paragraph;
+};
+
+}  // namespace skwasm
 
 namespace rnparagraph {
 
@@ -52,6 +59,8 @@ inline std::vector<SkFont*> gFonts;
 struct Reader {
   const float* values;
   const char* strings;
+  // Set by a tag it does not know: what follows cannot be read.
+  const char* error = nullptr;
 
   float number() { return *values++; }
   int integer() { return static_cast<int>(*values++); }
@@ -184,7 +193,8 @@ inline void readTextStyle(Reader& r, para::TextStyle& style) {
         style.setTextBaseline(static_cast<para::TextBaseline>(r.integer()));
         break;
       default:
-        throw std::runtime_error("Unknown text style tag");
+        r.error = "Unknown text style tag";
+        return;
     }
   }
 }
@@ -228,7 +238,8 @@ inline para::StrutStyle readStrutStyle(Reader& r) {
         strut.setForceStrutHeight(r.boolean());
         break;
       default:
-        throw std::runtime_error("Unknown strut style tag");
+        r.error = "Unknown strut style tag";
+        return strut;
     }
   }
   return strut;
@@ -279,7 +290,11 @@ inline para::ParagraphStyle paragraphStyleOf(Reader& r) {
         readTextStyle(r, text);
         break;
       default:
-        throw std::runtime_error("Unknown paragraph style tag");
+        r.error = "Unknown paragraph style tag";
+        break;
+    }
+    if (r.error) {
+      return style;
     }
   }
   style.setTextStyle(text);
@@ -303,20 +318,19 @@ EMSCRIPTEN_KEEPALIVE rnparagraph::Builder* sk_rn_paragraph_builder_new(
     const float* style,
     const char* strings,
     SkFontMgr* fonts) {
-  try {
-    rnparagraph::Reader reader{style, strings};
-    const auto paragraphStyle = rnparagraph::paragraphStyleOf(reader);
-    auto* builder = new rnparagraph::Builder();
-    builder->fonts = sk_make_sp<skia::textlayout::FontCollection>();
-    builder->fonts->setDefaultFontManager(sk_ref_sp(fonts));
-    builder->fonts->enableFontFallback();
-    builder->builder = skia::textlayout::ParagraphBuilder::make(
-        paragraphStyle, builder->fonts, rnparagraph::unicode());
-    return builder;
-  } catch (const std::exception& e) {
-    skwasm::setError(e.what());
+  rnparagraph::Reader reader{style, strings};
+  const auto paragraphStyle = rnparagraph::paragraphStyleOf(reader);
+  if (reader.error) {
+    skwasm::setError(reader.error);
     return nullptr;
   }
+  auto* builder = new rnparagraph::Builder();
+  builder->fonts = sk_make_sp<skia::textlayout::FontCollection>();
+  builder->fonts->setDefaultFontManager(sk_ref_sp(fonts));
+  builder->fonts->enableFontFallback();
+  builder->builder = skia::textlayout::ParagraphBuilder::make(
+      paragraphStyle, builder->fonts, rnparagraph::unicode());
+  return builder;
 }
 
 EMSCRIPTEN_KEEPALIVE void sk_rn_paragraph_builder_delete(
@@ -331,21 +345,20 @@ EMSCRIPTEN_KEEPALIVE int sk_rn_paragraph_builder_push(
     const char* strings,
     const SkPaint* foreground,
     const SkPaint* background) {
-  try {
-    rnparagraph::Reader reader{style, strings};
-    auto textStyle = rnparagraph::textStyleOf(reader);
-    if (foreground) {
-      textStyle.setForegroundPaint(*foreground);
-    }
-    if (background) {
-      textStyle.setBackgroundPaint(*background);
-    }
-    builder->builder->pushStyle(textStyle);
-    return 1;
-  } catch (const std::exception& e) {
-    skwasm::setError(e.what());
+  rnparagraph::Reader reader{style, strings};
+  auto textStyle = rnparagraph::textStyleOf(reader);
+  if (reader.error) {
+    skwasm::setError(reader.error);
     return 0;
   }
+  if (foreground) {
+    textStyle.setForegroundPaint(*foreground);
+  }
+  if (background) {
+    textStyle.setBackgroundPaint(*background);
+  }
+  builder->builder->pushStyle(textStyle);
+  return 1;
 }
 
 EMSCRIPTEN_KEEPALIVE void sk_rn_paragraph_builder_pop(

@@ -6,7 +6,7 @@
 #include "include/core/SkPaint.h"
 
 #include "immediate.h"
-#include "rnskia/api/CustomBlendModes.h"
+#include "rn_blend_modes.h"
 
 extern "C" {
 

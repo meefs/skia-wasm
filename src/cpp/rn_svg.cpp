@@ -1,6 +1,5 @@
 /*
- * React Native Skia's SVGs: SkSVGDOM* with one reference (sk_unref), which
- * the recorder draws (ImageSVG).
+ * React Native Skia's SVGs: SkSVGDOM* with one reference (sk_unref).
  */
 #include <cstdint>
 #include <string>

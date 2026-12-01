@@ -1,3 +1,6 @@
+/*
+ * From React Native Skia (packages/skia/cpp/rnskia/RNSkAtlas.h).
+ */
 #pragma once
 
 #include <algorithm>

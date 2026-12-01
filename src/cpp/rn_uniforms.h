@@ -1,3 +1,6 @@
+/*
+ * From React Native Skia (packages/skia/cpp/api/RuntimeEffectUniform.h).
+ */
 #pragma once
 
 #include <cstdint>
@@ -20,8 +23,7 @@ static inline float SkBits2Float(uint32_t bits) {
 }
 
 /**
- * The layout of a uniform of a runtime effect, as floats. Free of JSI: the
- * recorder's commands lay their uniforms out with it at replay.
+ * The layout of a uniform of a runtime effect, as floats.
  */
 struct RuntimeEffectUniform {
   int columns;

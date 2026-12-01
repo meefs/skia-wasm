@@ -549,36 +549,6 @@ export interface Exports {
   _sk_path_trim(path: number, start: number, stop: number): number;
   _sk_path_length(path: number): number;
   _sk_path_point_at(path: number, distance: number): number;
-  // recorder.cpp
-  _sk_recorder_new(): number;
-  _sk_recorder_delete(recorder: number): void;
-  _sk_recorder_id(recorder: number): number;
-  _sk_recorder_draw(recorder: number, draw: number, props: number): number;
-  _sk_recorder_command(recorder: number, op: number): number;
-  _sk_recorder_push(
-    recorder: number,
-    push: number,
-    nodeType: number,
-    props: number,
-    children: number
-  ): number;
-  _sk_recorder_save_paint(
-    recorder: number,
-    props: number,
-    standalone: number
-  ): number;
-  _sk_recorder_save_group(recorder: number, props: number): number;
-  _sk_recorder_draw_box(
-    recorder: number,
-    props: number,
-    shadows: number
-  ): number;
-  _sk_recorder_take_shared_values(recorder: number, out: number): number;
-  _sk_recorder_apply_updates(recorder: number, values: number): number;
-  _sk_recorder_read_shared_values(recorder: number): number;
-  _sk_recorder_is_ready(recorder: number): number;
-  _sk_recorder_play(recorder: number, canvas: number): number;
-  _sk_recorder_make_picture(recorder: number): number;
   // rn_canvas.cpp
   _sk_canvas_draw_drrect(
     canvas: number,
@@ -1227,7 +1197,6 @@ export interface Exports {
   _sk_vertices_bounds(vertices: number): number;
   _sk_vertices_unique_id(vertices: number): number;
   _sk_vertices_unref(vertices: number): void;
-  // rnskia.cpp
   // text.cpp
   _sk_typeface_from_data(bytes: number, length: number): number;
   _sk_typeface_family(typeface: number): number;

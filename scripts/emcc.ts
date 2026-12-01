@@ -32,20 +32,12 @@ export interface LinkOptions {
 export const compileFlags = async (debug = false) => {
   const { root, metadata } = await prepareSkia();
   return [
-    // What the archives were compiled with: see metadata.json. Exceptions
-    // are on in our own code: React Native Skia's recorder reports invalid
-    // props with them, and sk_recorder_* catch them.
-    ...metadata.cflags.filter((flag) => flag !== "-fno-exceptions"),
-    "-fwasm-exceptions",
-    // emscripten::val without RTTI.
-    "-DEMSCRIPTEN_HAS_UNBOUND_TYPE_NAMES=0",
+    // What the archives were compiled with: see metadata.json.
+    ...metadata.cflags,
     ...metadata.defines.map((define) => `-D${define}`),
     ...(debug ? ["-O1", "-g2"] : ["-O3"]),
     `-I${path.join(root, "skia")}`,
     `-I${path.join(PackageRoot, "src", "cpp")}`,
-    // React Native Skia's recorder (sync-rnskia.ts) and what it includes.
-    `-I${path.join(PackageRoot, "src", "cpp", "rnskia")}`,
-    `-I${path.join(PackageRoot, "src", "cpp", "rnskia-web")}`,
     `--use-port=${path.join(root, "emdawnwebgpu", "emdawnwebgpu.port.py")}`,
   ];
 };
@@ -71,8 +63,6 @@ export const link = async (options: LinkOptions) => {
     unity,
     ...(await compileFlags(options.debug)),
     ...metadata.libraries.map((library) => path.join(root, "lib", library)),
-    // emscripten::val, which the recorder reads props with.
-    "-lembind",
     "-sMODULARIZE",
     "-sEXPORT_ES6",
     // Pages and workers: a worker draws to an OffscreenCanvas.
@@ -81,8 +71,7 @@ export const link = async (options: LinkOptions) => {
     `-sASSERTIONS=${options.debug ? 1 : 0}`,
     // WebGPU.importJsDevice and importJsTexture hand over the page's objects;
     // the views are how the page writes into wasm memory.
-    // Emval hands JS values to the recorder.
-    "-sEXPORTED_RUNTIME_METHODS=WebGPU,Emval,HEAPU8,HEAPU32,HEAPF32,HEAPF64",
+    "-sEXPORTED_RUNTIME_METHODS=WebGPU,HEAPU8,HEAPU32,HEAPF32,HEAPF64",
     "-sEXPORTED_FUNCTIONS=_malloc,_free",
     "-o",
     output,

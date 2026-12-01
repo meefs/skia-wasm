@@ -29,9 +29,9 @@ It is also a smaller download. The wasm and the JavaScript that loads it:
 | --- | ---: | ---: | ---: |
 | canvaskit-wasm, full | 7.83 MB | 3.13 MB | 2.42 MB |
 | canvaskit-wasm, default | 6.95 MB | 2.80 MB | 2.17 MB |
-| skia-wasm | 5.82 MB | 2.08 MB | 1.56 MB |
+| skia-wasm | 6.41 MB | 2.30 MB | 1.71 MB |
 
-That is with paragraphs and HarfBuzz shaping, and PNG, JPEG and WebP encoding. Skottie and SVG documents are left out.
+That is with paragraphs and HarfBuzz shaping, PNG, JPEG and WebP encoding, Skottie and SVG documents.
 
 ## Installing
 
@@ -97,11 +97,12 @@ What it covers:
 - **Text:** typefaces from bytes, fonts, metrics, glyphs, text blobs, and paragraphs with styled spans.
 - **Surfaces and export:** canvases, textures of the page, offscreen surfaces, snapshots, reading pixels, and encoding PNG, JPEG and WebP.
 
-Left out for now: vertices and atlases, placeholders and font fallback in paragraphs, SVG documents and Skottie (both are in the archives), and any React integration.
+Left out of this API for now: vertices and atlases, placeholders and font fallback in paragraphs, SVG documents and Skottie. The module has exports for all of them, written for React Native Skia's web API (`src/cpp/rn_*.cpp`), but no TypeScript wrappers yet.
 
 ## Layout
 
 - `src/cpp/`: the Graphite context (`context.cpp`), the table of images and runtime effects (`resources.h`, `api.cpp`), and one file of C exports per area: `canvas.cpp`, `paint.cpp`, `path.cpp`, `text.cpp` and `image.cpp`. No embind.
+- `src/cpp/rn_*.cpp`: the exports that React Native Skia's web API needs beyond the files above (paths, effects, runtime effects, text and paragraphs, vertices and atlases, SVG, Skottie). Three headers come from React Native Skia: `rn_atlas.h`, `rn_blend_modes.h` and `rn_uniforms.h`.
 - `src/ts/`: one file per kind of object (`canvas.ts`, `paint.ts`, `path.ts`, `effects.ts`, `text.ts`, `picture.ts`), with `color.ts` for CSS colors and `native.ts` for lifetimes.
 - `src/ts/exports.ts`: the typed list of the C exports, written by `yarn generate-exports` from `src/cpp`, so that a call with the wrong number of arguments does not compile.
 - `tests/`: a page with a tile per feature, checked by reading pixels back with WebGPU.
@@ -130,6 +131,8 @@ yarn test:web         # only the browser test in Chromium, on what was built las
 yarn bench            # build and run the benchmark in a Chrome window
 yarn bench-report bench/results/laptop-spin.json
                       # the tables of a run
+yarn check-cpp src/cpp/path.cpp
+                      # a syntax check of one file, without linking
 yarn build && yarn build-bench && yarn serve
                       # http://localhost:8790/tests/immediate.html
                       # http://localhost:8790/bench/index.html
@@ -158,7 +161,7 @@ emdawnwebgpu/    WebGPU headers and JS library, generated from the pinned Dawn
 metadata.json    Emscripten version, flags and defines a consumer has to match
 ```
 
-`binaries.json` pins one build by URL and SHA-256: an asset of a `skia-wasm-*` [release of React Native Skia](https://github.com/wcandillon/react-native-skia/releases/tag/skia-wasm-m158a). `scripts/skia.ts` downloads it once, checks it and unpacks it in the user cache. To link a local build instead:
+`binaries.json` pins one build by URL and SHA-256: an asset of a `skia-wasm-*` [release of React Native Skia](https://github.com/wcandillon/react-native-skia/releases/tag/skia-wasm-m158b). `scripts/skia.ts` downloads it once, checks it and unpacks it in the user cache. To link a local build instead:
 
 ```sh
 export SKIA_WASM_ARCHIVES=/path/to/react-native-skia/packages/skia/libs/wasm
