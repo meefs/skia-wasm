@@ -24,6 +24,8 @@ interface Variant {
   raf: Distribution;
   fps: number;
   allocation: number | null;
+  /** The WebGPU calls of the reference frame (results from 2026-12-01). */
+  calls?: Record<string, number>;
   /** Per group of cores, in kHz: what they were allowed while measured. */
   clock?: { cores: number; top: number; lowest: number; highest: number }[];
 }
@@ -94,8 +96,10 @@ const report = (file: string) => {
       scene.variants.forEach(({ id, name }) => names.set(id, name));
     }
   }
-  // R is the retained API that the results of 2026-11-23 also measured.
-  const order = ["K", "I", "R"].filter((id) => names.has(id));
+  // R is the retained API that the results of 2026-11-23 also measured; S, M
+  // and B are I with Graphite's storage buffers, immediates or both
+  // (2026-12-01).
+  const order = ["K", "I", "R", "S", "M", "B"].filter((id) => names.has(id));
   const measured = (scene: string, id: string) =>
     runs.flatMap(
       (run) =>
@@ -122,6 +126,20 @@ const report = (file: string) => {
       : `${ghz(lowest)} to ${ghz(highest)}`;
   };
 
+  // WebGPU draws and setBindGroup calls of the reference frame: K draws
+  // with WebGL, and results before 2026-12-01 did not count them.
+  const callsOf = ({ calls }: Variant) => {
+    if (!calls || Object.keys(calls).length === 0) {
+      return "n/a";
+    }
+    const draws =
+      (calls.draw ?? 0) +
+      (calls.drawIndexed ?? 0) +
+      (calls.drawIndirect ?? 0) +
+      (calls.drawIndexedIndirect ?? 0);
+    return `${draws}, ${calls.setBindGroup ?? 0}`;
+  };
+
   console.log(
     "Milliseconds of main thread per frame: median (range), then the speed limit of the fastest cores in GHz while it was measured.\n"
   );
@@ -145,10 +163,10 @@ const report = (file: string) => {
   for (const [scene, title] of scenes) {
     console.log(`### ${title}\n`);
     console.log(
-      "| | Frame | p95 | Record | Submit | Frames per second | Slowest 5% of frames | Allocated per frame | Pixels vs reference | Pages |"
+      "| | Frame | p95 | Record | Submit | Frames per second | Slowest 5% of frames | Allocated per frame | Pixels vs reference | Draws, bind groups | Pages |"
     );
     console.log(
-      "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
+      "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"
     );
     for (const id of order) {
       const variants = measured(scene, id);
@@ -176,7 +194,9 @@ const report = (file: string) => {
           allocations.length === 0
             ? "n/a"
             : `${(median(allocations) / (1 << 20)).toFixed(2)} MB`
-        } | ${difference.toFixed(1)} | ${variants.length} |`
+        } | ${difference.toFixed(1)} | ${callsOf(variants[0])} | ${
+          variants.length
+        } |`
       );
     }
     console.log("");

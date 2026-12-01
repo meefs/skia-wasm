@@ -56,6 +56,10 @@ export interface Scene {
 export const variantNames: Record<string, string> = {
   K: "canvaskit-wasm (WebGL)",
   I: "skia-wasm (WebGPU)",
+  // EXPERIMENT: I with Graphite caps that skia-wasm leaves off.
+  S: "skia-wasm + storage buffers",
+  M: "skia-wasm + immediates",
+  B: "skia-wasm + both",
 };
 
 const canvaskitOf = (env: Env) => {

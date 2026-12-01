@@ -1,10 +1,10 @@
 {
   "title": "Documentation",
   "pages": [
-    "index",
     "---Guides---",
     "getting-started",
     "conventions",
+    "performance",
     "---Platform---",
     "web-worker",
     "video-and-camera",

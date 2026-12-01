@@ -4,7 +4,7 @@
  * device.
  *
  * Skia draws the elements of the page into two textures: what the page marks
- * to stay in front (the word "skia", the subtitle and the buttons) in one,
+ * to stay in front (the word "Skia", the subtitle and the buttons) in one,
  * everything else in the other. A fragment shader then weaves a ribbon through
  * the two: between them until it loops, over both from there on. It can, because what Skia draws is a texture like any other.
  *

@@ -1,0 +1,689 @@
+{
+  "target": "desktop",
+  "browser": "Chrome/158.0.8127.38",
+  "device": null,
+  "runs": [
+    {
+      "order": "ISMB",
+      "label": "ISMB",
+      "load": "paced",
+      "cooled": null,
+      "thermal": {
+        "before": null,
+        "after": null
+      },
+      "machine": {
+        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+        "webgpu": {
+          "vendor": "apple",
+          "architecture": "metal-3",
+          "device": "",
+          "description": ""
+        },
+        "webgl": "ANGLE (Apple, ANGLE Metal Renderer: Apple M5 Max, Unspecified Version)",
+        "canvas": "1024x1024 bgra8unorm",
+        "devicePixelRatio": 2,
+        "hardwareConcurrency": 18,
+        "crossOriginIsolated": true,
+        "timerResolutionMs": 0.004999995231628418,
+        "profiler": false,
+        "displayIntervalMs": 16.665000000000077,
+        "limits": {
+          "maxImmediateSize": 64,
+          "maxStorageBuffersPerShaderStage": 8,
+          "immediateAddressSpace": true
+        },
+        "load": "paced",
+        "order": "I,S,M,B",
+        "frames": 30,
+        "warmup": 10
+      },
+      "baseline": null,
+      "gpuErrors": [],
+      "scenes": [
+        {
+          "id": "rrects",
+          "title": "10,000 rounded rects, each with its own matrix and color",
+          "variants": [
+            {
+              "id": "I",
+              "name": "skia-wasm (WebGPU)",
+              "frames": 30,
+              "total": {
+                "median": 15.049999997019768,
+                "p95": 18.46500000357628
+              },
+              "record": {
+                "median": 5.459999993443489,
+                "p95": 5.659999996423721
+              },
+              "submit": {
+                "median": 9.66499999165535,
+                "p95": 12.980000004172325
+              },
+              "raf": {
+                "median": 16.664999999999964,
+                "p95": 17.29000000000019
+              },
+              "fps": 60.000840011760175,
+              "window": [
+                1796116235171,
+                1796116235669
+              ],
+              "allocation": null,
+              "calls": {
+                "beginRenderPass": 3,
+                "setPipeline": 3,
+                "setVertexBuffer": 12,
+                "setIndexBuffer": 3,
+                "createBindGroup": 10000,
+                "setBindGroup": 10000,
+                "drawIndexed": 10000,
+                "submit": 1
+              }
+            },
+            {
+              "id": "S",
+              "name": "skia-wasm + storage buffers",
+              "frames": 30,
+              "total": {
+                "median": 6.08500000834465,
+                "p95": 6.205000013113022
+              },
+              "record": {
+                "median": 5.810000002384186,
+                "p95": 5.909999996423721
+              },
+              "submit": {
+                "median": 0.2800000011920929,
+                "p95": 0.3100000023841858
+              },
+              "raf": {
+                "median": 16.669999999999618,
+                "p95": 17.664999999999964
+              },
+              "fps": 60,
+              "window": [
+                1796116235911,
+                1796116236419
+              ],
+              "allocation": null,
+              "calls": {
+                "beginRenderPass": 3,
+                "setPipeline": 3,
+                "setVertexBuffer": 12,
+                "setIndexBuffer": 3,
+                "createBindGroup": 4,
+                "setBindGroup": 4,
+                "drawIndexed": 10,
+                "submit": 1
+              }
+            },
+            {
+              "id": "M",
+              "name": "skia-wasm + immediates",
+              "frames": 30,
+              "total": {
+                "median": 6.9749999940395355,
+                "p95": 7.209999993443489
+              },
+              "record": {
+                "median": 5.770000010728836,
+                "p95": 5.9849999994039536
+              },
+              "submit": {
+                "median": 1.1949999928474426,
+                "p95": 1.260000005364418
+              },
+              "raf": {
+                "median": 16.66500000000042,
+                "p95": 17.515000000000327
+              },
+              "fps": 59.99760009599616,
+              "window": [
+                1796116236613,
+                1796116237119
+              ],
+              "allocation": null,
+              "calls": {
+                "beginRenderPass": 3,
+                "setImmediates": 3,
+                "setPipeline": 3,
+                "setVertexBuffer": 12,
+                "setIndexBuffer": 3,
+                "setBindGroup": 10000,
+                "drawIndexed": 10000,
+                "submit": 1
+              }
+            },
+            {
+              "id": "B",
+              "name": "skia-wasm + both",
+              "frames": 30,
+              "total": {
+                "median": 6.424999997019768,
+                "p95": 6.980000004172325
+              },
+              "record": {
+                "median": 6.215000003576279,
+                "p95": 6.759999990463257
+              },
+              "submit": {
+                "median": 0.20000000298023224,
+                "p95": 0.23000000417232513
+              },
+              "raf": {
+                "median": 16.664999999999964,
+                "p95": 17.664999999999964
+              },
+              "fps": 59.88322770597336,
+              "window": [
+                1796116237312,
+                1796116237819
+              ],
+              "allocation": null,
+              "calls": {
+                "beginRenderPass": 3,
+                "setImmediates": 3,
+                "setPipeline": 3,
+                "setVertexBuffer": 12,
+                "setIndexBuffer": 3,
+                "setBindGroup": 4,
+                "drawIndexed": 10,
+                "submit": 1
+              }
+            }
+          ],
+          "differences": {
+            "I": 0,
+            "S": 0,
+            "M": 0,
+            "B": 0
+          }
+        },
+        {
+          "id": "shaders",
+          "title": "1,000 rects with a runtime shader, each with its own uniforms",
+          "variants": [
+            {
+              "id": "I",
+              "name": "skia-wasm (WebGPU)",
+              "frames": 30,
+              "total": {
+                "median": 2.4500000029802322,
+                "p95": 2.885000005364418
+              },
+              "record": {
+                "median": 0.9699999988079071,
+                "p95": 1.125
+              },
+              "submit": {
+                "median": 1.479999989271164,
+                "p95": 1.7400000095367432
+              },
+              "raf": {
+                "median": 16.664999999999964,
+                "p95": 16.98999999999978
+              },
+              "fps": 59.99820005399834,
+              "window": [
+                1796116238027,
+                1796116238536
+              ],
+              "allocation": null,
+              "calls": {
+                "beginRenderPass": 1,
+                "setPipeline": 1,
+                "setVertexBuffer": 4,
+                "setIndexBuffer": 1,
+                "createBindGroup": 1000,
+                "setBindGroup": 1000,
+                "drawIndexed": 1000,
+                "submit": 1
+              }
+            },
+            {
+              "id": "S",
+              "name": "skia-wasm + storage buffers",
+              "frames": 30,
+              "total": {
+                "median": 1.594999998807907,
+                "p95": 2.0050000101327896
+              },
+              "record": {
+                "median": 1.3650000095367432,
+                "p95": 1.7599999904632568
+              },
+              "submit": {
+                "median": 0.20000000298023224,
+                "p95": 0.26500000059604645
+              },
+              "raf": {
+                "median": 16.664999999999964,
+                "p95": 17.654999999999745
+              },
+              "fps": 60.001200024000504,
+              "window": [
+                1796116238725,
+                1796116239236
+              ],
+              "allocation": null,
+              "calls": {
+                "beginRenderPass": 1,
+                "setPipeline": 1,
+                "setVertexBuffer": 4,
+                "setIndexBuffer": 1,
+                "createBindGroup": 5,
+                "setBindGroup": 5,
+                "drawIndexed": 7,
+                "submit": 1
+              }
+            },
+            {
+              "id": "M",
+              "name": "skia-wasm + immediates",
+              "frames": 30,
+              "total": {
+                "median": 1.2750000059604645,
+                "p95": 2.0499999970197678
+              },
+              "record": {
+                "median": 1.0150000005960464,
+                "p95": 1.6200000047683716
+              },
+              "submit": {
+                "median": 0.2800000011920929,
+                "p95": 0.4299999922513962
+              },
+              "raf": {
+                "median": 16.664999999999964,
+                "p95": 17.664999999999964
+              },
+              "fps": 60.00060000600007,
+              "window": [
+                1796116239424,
+                1796116239936
+              ],
+              "allocation": null,
+              "calls": {
+                "beginRenderPass": 1,
+                "setImmediates": 1,
+                "setPipeline": 1,
+                "setVertexBuffer": 4,
+                "setIndexBuffer": 1,
+                "setBindGroup": 1000,
+                "drawIndexed": 1000,
+                "submit": 1
+              }
+            },
+            {
+              "id": "B",
+              "name": "skia-wasm + both",
+              "frames": 30,
+              "total": {
+                "median": 1.6649999916553497,
+                "p95": 3.0850000083446503
+              },
+              "record": {
+                "median": 1.5,
+                "p95": 2.5999999940395355
+              },
+              "submit": {
+                "median": 0.16499999165534973,
+                "p95": 0.5249999910593033
+              },
+              "raf": {
+                "median": 16.664999999999964,
+                "p95": 17.204999999999927
+              },
+              "fps": 60.046235601413116,
+              "window": [
+                1796116240123,
+                1796116240635
+              ],
+              "allocation": null,
+              "calls": {
+                "beginRenderPass": 1,
+                "setImmediates": 1,
+                "setPipeline": 1,
+                "setVertexBuffer": 4,
+                "setIndexBuffer": 1,
+                "setBindGroup": 5,
+                "drawIndexed": 7,
+                "submit": 1
+              }
+            }
+          ],
+          "differences": {
+            "I": 0,
+            "S": 0,
+            "M": 0,
+            "B": 0
+          }
+        },
+        {
+          "id": "paths",
+          "title": "200 stroked paths of 64 points, every point moving",
+          "variants": [
+            {
+              "id": "I",
+              "name": "skia-wasm (WebGPU)",
+              "frames": 30,
+              "total": {
+                "median": 1.334999993443489,
+                "p95": 1.8700000047683716
+              },
+              "record": {
+                "median": 0.5799999982118607,
+                "p95": 0.9699999988079071
+              },
+              "submit": {
+                "median": 0.7400000095367432,
+                "p95": 0.9949999898672104
+              },
+              "raf": {
+                "median": 16.664999999999964,
+                "p95": 17.664999999999964
+              },
+              "fps": 60.00060000600007,
+              "window": [
+                1796116240828,
+                1796116241336
+              ],
+              "allocation": null,
+              "calls": {
+                "beginRenderPass": 2,
+                "setPipeline": 2,
+                "setVertexBuffer": 6,
+                "createBindGroup": 201,
+                "setBindGroup": 201,
+                "draw": 201,
+                "submit": 1
+              }
+            },
+            {
+              "id": "S",
+              "name": "skia-wasm + storage buffers",
+              "frames": 30,
+              "total": {
+                "median": 0.6450000107288361,
+                "p95": 0.8900000005960464
+              },
+              "record": {
+                "median": 0.39000000059604645,
+                "p95": 0.5399999916553497
+              },
+              "submit": {
+                "median": 0.2449999898672104,
+                "p95": 0.3500000089406967
+              },
+              "raf": {
+                "median": 16.664999999999964,
+                "p95": 17.659999999999854
+              },
+              "fps": 60.004800384030716,
+              "window": [
+                1796116241527,
+                1796116242036
+              ],
+              "allocation": null,
+              "calls": {
+                "beginRenderPass": 2,
+                "setPipeline": 2,
+                "setVertexBuffer": 6,
+                "createBindGroup": 4,
+                "setBindGroup": 4,
+                "draw": 8,
+                "submit": 1
+              }
+            },
+            {
+              "id": "M",
+              "name": "skia-wasm + immediates",
+              "frames": 30,
+              "total": {
+                "median": 1.2449999898672104,
+                "p95": 2.320000007748604
+              },
+              "record": {
+                "median": 0.7149999886751175,
+                "p95": 1.3800000101327896
+              },
+              "submit": {
+                "median": 0.5300000011920929,
+                "p95": 0.9399999976158142
+              },
+              "raf": {
+                "median": 16.664999999999054,
+                "p95": 17.63500000000022
+              },
+              "fps": 60.00180005400177,
+              "window": [
+                1796116242223,
+                1796116242736
+              ],
+              "allocation": null,
+              "calls": {
+                "beginRenderPass": 2,
+                "setImmediates": 1,
+                "setPipeline": 2,
+                "setVertexBuffer": 6,
+                "setBindGroup": 201,
+                "draw": 201,
+                "createBindGroup": 1,
+                "submit": 1
+              }
+            },
+            {
+              "id": "B",
+              "name": "skia-wasm + both",
+              "frames": 30,
+              "total": {
+                "median": 0.9650000035762787,
+                "p95": 2.2999999970197678
+              },
+              "record": {
+                "median": 0.5900000035762787,
+                "p95": 1.3999999910593033
+              },
+              "submit": {
+                "median": 0.36500000953674316,
+                "p95": 0.7149999886751175
+              },
+              "raf": {
+                "median": 16.664999999999054,
+                "p95": 17.664999999999054
+              },
+              "fps": 59.95203836930438,
+              "window": [
+                1796116242927,
+                1796116243436
+              ],
+              "allocation": null,
+              "calls": {
+                "beginRenderPass": 2,
+                "setImmediates": 1,
+                "setPipeline": 2,
+                "setVertexBuffer": 6,
+                "setBindGroup": 4,
+                "draw": 8,
+                "createBindGroup": 1,
+                "submit": 1
+              }
+            }
+          ],
+          "differences": {
+            "I": 0,
+            "S": 0,
+            "M": 0,
+            "B": 0
+          }
+        },
+        {
+          "id": "images",
+          "title": "2,000 images from 4 textures, rebound every frame",
+          "variants": [
+            {
+              "id": "I",
+              "name": "skia-wasm (WebGPU)",
+              "frames": 30,
+              "total": {
+                "median": 3.8400000035762787,
+                "p95": 4.340000003576279
+              },
+              "record": {
+                "median": 1.324999988079071,
+                "p95": 1.489999994635582
+              },
+              "submit": {
+                "median": 2.530000001192093,
+                "p95": 2.8250000029802322
+              },
+              "raf": {
+                "median": 16.670000000000073,
+                "p95": 16.68999999999869
+              },
+              "fps": 59.99640021598718,
+              "window": [
+                1796116243629,
+                1796116244136
+              ],
+              "allocation": null,
+              "calls": {
+                "beginRenderPass": 1,
+                "setPipeline": 2,
+                "setBindGroup": 3703,
+                "setVertexBuffer": 5,
+                "createBindGroup": 2000,
+                "draw": 16,
+                "setIndexBuffer": 1,
+                "drawIndexed": 1984,
+                "submit": 1
+              }
+            },
+            {
+              "id": "S",
+              "name": "skia-wasm + storage buffers",
+              "frames": 30,
+              "total": {
+                "median": 2.8299999982118607,
+                "p95": 3.1700000017881393
+              },
+              "record": {
+                "median": 2.269999995827675,
+                "p95": 2.5900000035762787
+              },
+              "submit": {
+                "median": 0.5649999976158142,
+                "p95": 0.6200000047683716
+              },
+              "raf": {
+                "median": 16.665000000000873,
+                "p95": 17.125
+              },
+              "fps": 60.12084289421728,
+              "window": [
+                1796116244325,
+                1796116244835
+              ],
+              "allocation": null,
+              "calls": {
+                "beginRenderPass": 1,
+                "setPipeline": 2,
+                "setBindGroup": 1710,
+                "setVertexBuffer": 5,
+                "createBindGroup": 7,
+                "draw": 16,
+                "setIndexBuffer": 1,
+                "drawIndexed": 1688,
+                "submit": 1
+              }
+            },
+            {
+              "id": "M",
+              "name": "skia-wasm + immediates",
+              "frames": 30,
+              "total": {
+                "median": 2.4949999898672104,
+                "p95": 2.625
+              },
+              "record": {
+                "median": 1.7899999916553497,
+                "p95": 1.844999998807907
+              },
+              "submit": {
+                "median": 0.7099999934434891,
+                "p95": 0.8100000023841858
+              },
+              "raf": {
+                "median": 16.665000000000873,
+                "p95": 17.665000000000873
+              },
+              "fps": 60.00300015000767,
+              "window": [
+                1796116245025,
+                1796116245536
+              ],
+              "allocation": null,
+              "calls": {
+                "beginRenderPass": 1,
+                "setImmediates": 1,
+                "setPipeline": 2,
+                "setBindGroup": 3703,
+                "setVertexBuffer": 5,
+                "draw": 16,
+                "setIndexBuffer": 1,
+                "drawIndexed": 1984,
+                "submit": 1
+              }
+            },
+            {
+              "id": "B",
+              "name": "skia-wasm + both",
+              "frames": 30,
+              "total": {
+                "median": 1.7449999898672104,
+                "p95": 2.2349999994039536
+              },
+              "record": {
+                "median": 1.375,
+                "p95": 1.7950000017881393
+              },
+              "submit": {
+                "median": 0.39499999582767487,
+                "p95": 0.45499999821186066
+              },
+              "raf": {
+                "median": 16.665000000000873,
+                "p95": 17.5049999999992
+              },
+              "fps": 59.99820005399845,
+              "window": [
+                1796116245723,
+                1796116246236
+              ],
+              "allocation": null,
+              "calls": {
+                "beginRenderPass": 1,
+                "setImmediates": 1,
+                "setPipeline": 2,
+                "setBindGroup": 1710,
+                "setVertexBuffer": 5,
+                "draw": 16,
+                "setIndexBuffer": 1,
+                "drawIndexed": 1688,
+                "submit": 1
+              }
+            }
+          ],
+          "differences": {
+            "I": 0,
+            "S": 0,
+            "M": 0,
+            "B": 0
+          }
+        }
+      ]
+    }
+  ]
+}

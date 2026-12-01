@@ -2,6 +2,8 @@
 
 Measured on November 23, 2026, at commit `3e841bf`, when this library still had two APIs: the one it has now, called "immediate" below, and a retained one, a display list. This is the measurement that led to removing the display list, so its column is kept here. The raw figures are in [bench/results/](./bench/results); `yarn bench-report <file>` prints tables from them.
 
+**Update, December 1, 2026:** the deficit found below comes from two Graphite features that its Dawn backend turns off in wasm builds. With a patched Skia that turns them on, skia-wasm is as fast as or faster than canvaskit-wasm on every scene, on the laptop and on the phone. See [Storage buffers and immediates](#december-1-storage-buffers-and-immediates). That Skia is the one this library links since the archives `skia-wasm-m158a`, so the figures below the update describe the earlier build.
+
 Three ways to draw the same frames:
 
 - **K, canvaskit-wasm 0.41.1** from npm, the "full" build: Ganesh on WebGL 2, through embind. It is what React Native Skia draws with on the web today.
@@ -57,7 +59,7 @@ The one exception is the shader scene, where retained is ahead by 0.2 ms on the 
 | 200 animated paths | 0.30 ms | 0.63 ms |
 | 2,000 images | 0.12 ms | 3.8 ms |
 
-The two scenes that skia-wasm loses are the two where Ganesh batches and this build of Graphite does not: one instanced draw against a bind group, a `setBindGroup` and a `drawIndexed` per item (counted on the laptop: 30,667 WebGPU calls per frame against 4 WebGL calls on the rects, 7,918 against 250 on the images). The cause is a setting of Graphite's Dawn backend under Emscripten (`DawnCaps.cpp` turns immediates and storage buffers off), not WebGPU. The phone reports what the fix needs: `maxImmediateSize` 64, 16 storage buffers per stage, `setImmediates` present.
+The two scenes that skia-wasm loses are the two where Ganesh batches and this build of Graphite does not: one instanced draw against a bind group, a `setBindGroup` and a `drawIndexed` per item (counted on the laptop: 30,667 WebGPU calls per frame against 4 WebGL calls on the rects, 7,918 against 250 on the images). The cause is a setting of Graphite's Dawn backend under Emscripten (`DawnCaps.cpp` turns immediates and storage buffers off), not WebGPU. The phone reports what the fix needs: `maxImmediateSize` 64, 16 storage buffers per stage, `setImmediates` present. The fix was measured on December 1 ([below](#december-1-storage-buffers-and-immediates)): it removes the deficit.
 
 **4. The phone makes the gap matter.** On the laptop both hold 60 frames per second on every scene. On the phone the rect scene does not:
 
@@ -76,6 +78,93 @@ The two scenes that skia-wasm loses are the two where Ganesh batches and this bu
 | 2,000 images | 0.68 MB | 1.07 MB | 1.07 MB |
 
 Most of skia-wasm's is made below the bindings, by the WebGPU calls of the submit: it is there in the retained variant too, which makes one call per frame. The immediate API adds 0.3 MB per frame on the rects and on the shaders.
+
+## December 1: storage buffers and immediates
+
+`src/gpu/graphite/dawn/DawnCaps.cpp` turns two features off when Skia is built with Emscripten:
+
+- **Storage buffers.** Native Dawn builds turn them off on Vulkan and OpenGL, where Skia measured them to be slower (`b/418235681`; they were turned on and off again several times between 2023 and May 2025). A wasm build cannot ask which backend the browser's WebGPU runs on, so it assumes the worst and turns them off everywhere.
+- **Immediates** (push constants), for Graphite's 32 bytes of intrinsic uniforms. The `#if !defined(__EMSCRIPTEN__)` around them dates from July 2025, when the browser's WebGPU had no immediates. It does now: Chrome 158 reports `maxImmediateSize` 64 and supports `immediate_address_space` in WGSL on both machines, and the emdawnwebgpu of the pinned archives binds `setImmediates`. Nobody updated the guard.
+
+[bench/graphite-wasm-caps.patch](./bench/graphite-wasm-caps.patch) turns both on, applied to the Skia tree of React Native Skia's wasm build (Skia `75584a9` with its patches) and linked into skia-wasm as usual. For the experiment, the patch reads `globalThis.__skiaGraphiteCaps` when a context is made, so that one build can measure every combination: the bench page loads the module once per variant, all on the same device.
+
+- **I**: as shipped, both off.
+- **S**: storage buffers.
+- **M**: immediates.
+- **B**: both.
+
+### Result
+
+Milliseconds of main thread per frame, measured the same way as the table above (spin load, 300 frames): three orders of the variants on the laptop (KIB, BIK, IBK), two on the phone (KIB, BIK). On the phone, all three variants of a page were measured under the same clock limit.
+
+| | Scene | canvaskit-wasm | skia-wasm | skia-wasm + both | |
+| --- | --- | ---: | ---: | ---: | --- |
+| **Laptop** (M5 Max, Chrome 158) | 10,000 rounded rects | 6.39 | 14.55 | 5.68 | skia-wasm 1.1x faster |
+| | 1,000 shader rects | 2.11 | 1.75 | 0.78 | skia-wasm 2.7x faster |
+| | 200 animated paths | 1.08 | 0.64 | 0.42 | skia-wasm 2.6x faster |
+| | 2,000 images | 1.50 | 3.45 | 1.53 | the same |
+| **Phone, sustained** (Galaxy S25 Edge, Chrome 158, cores limited to 1.96 GHz) | 10,000 rounded rects | 18.11 | 45.02 | 16.88 | skia-wasm 1.1x faster |
+| | 1,000 shader rects | 6.57 | 5.09 | 2.09 | skia-wasm 3.1x faster |
+| | 200 animated paths | 3.01 | 1.63 | 1.03 | skia-wasm 2.9x faster |
+| | 2,000 images (at 1.96 to 2.65 GHz) | 3.93 | 8.83 | 3.72 | the same (within each page: 3.67 against 3.17, 4.18 against 4.27) |
+
+The skia-wasm column agrees with the November figures on the laptop (14.55 against 14.41 on the rects). Every variant drew the same pixels as before: I and B identical, K within 0.1 to 3.1 levels. No WebGPU error.
+
+The frame rate on the phone, where it mattered:
+
+| 10,000 rounded rects, frames per second | canvaskit-wasm | skia-wasm | skia-wasm + both |
+| --- | ---: | ---: | ---: |
+| Phone, sustained | 55 | 20 | 58 |
+
+### What each feature does
+
+The WebGPU calls of one frame, counted on the laptop by wrapping the prototypes for that frame only (the phone makes the same calls):
+
+| Draws, `setBindGroup`, `createBindGroup` | I | S | M | B |
+| --- | ---: | ---: | ---: | ---: |
+| 10,000 rounded rects | 10,000, 10,000, 10,000 | 10, 4, 4 | 10,000, 10,000, 0 | 10, 4, 0 |
+| 1,000 shader rects | 1,000, 1,000, 1,000 | 7, 5, 5 | 1,000, 1,000, 0 | 7, 5, 0 |
+| 200 animated paths | 201, 201, 201 | 8, 4, 4 | 201, 201, 1 | 8, 4, 1 |
+| 2,000 images | 2,000, 3,703, 2,000 | 1,704, 1,710, 7 | 2,000, 3,703, 0 | 1,704, 1,710, 0 |
+
+- **Storage buffers batch.** Graphite writes the uniforms of every draw into one storage buffer that the shader indexes per instance, so draws that share a pipeline become one instanced draw: 10,000 draws become 10. The images batch less, because consecutive images use different textures and a texture is bound per draw.
+- **Immediates stop a bind group from being created per draw.** Without them, the intrinsic uniforms take a slot in the uniform bind group, and `DawnCommandBuffer::syncUniformBuffers` makes a new `GPUBindGroup` every time a draw's uniforms move: 10,000 per frame on the rects. With them, the bind group holds only the draw's uniforms, is cached per buffer (`findOrCreateSingleUniformBindGroup`), and only its dynamic offset changes. The calls stay the same, but no objects are created.
+
+Each one alone removes most of the cost; together they do a little better on three scenes out of four. The laptop, paced load, 600 frames, two orders (ISMB, BMSI):
+
+| Laptop | I | S | M | B |
+| --- | ---: | ---: | ---: | ---: |
+| 10,000 rounded rects | 14.80 | 6.66 | 6.95 | 6.16 |
+| 1,000 shader rects | 2.20 | 1.30 | 1.52 | 1.45 |
+| 200 animated paths | 1.05 | 0.82 | 0.78 | 0.64 |
+| 2,000 images | 4.13 | 2.33 | 2.47 | 1.99 |
+
+The same run on the phone (sustained, two orders) puts all three far ahead of I: S 14.0, M 20.5 and B 15.9 ms on the rects, against 34.7. Its clock limit moved between 1.96 and 3.84 GHz from one variant to the next, though, so it cannot rank S, M and B against each other. On the rects, I was measured under the highest limit of the four, which makes its gap smaller, not larger.
+
+Where the time went on the phone's rects: the submit fell from 28.5 ms to 0.52 ms, and the recording stayed at 16.4 ms. What is left is the cost of the calls themselves, which was already a little below CanvasKit's (17.6 ms).
+
+### What it does not say
+
+- **Main thread only.** Skia turned storage buffers off on Dawn/Vulkan for reasons that may have been on the GPU, which this benchmark does not time. On these scenes the phone, which runs WebGPU on Vulkan, holds 58 to 60 frames per second with both features, so the GPU is not what limits it here. Content with a few large draws could still differ.
+- **One phone, one laptop, Chrome only**, as above.
+
+### Shipped
+
+The experiment's switch is not what shipped. React Native Skia's [`graphite-wasm-storage-buffers-immediates.patch`](https://github.com/wcandillon/react-native-skia/commit/f7dfc1b738af6dfe4b8f2acbc6eac78c2a342342) turns storage buffers on whenever the device has four per stage (vertex and fragment), and immediates whenever it reports a `maxImmediateSize` of 32 bytes or more. It is in the archives [`skia-wasm-m158a`](https://github.com/wcandillon/react-native-skia/releases/tag/skia-wasm-m158a), which `binaries.json` pins.
+
+- **Browsers.** Storage buffers are core WebGPU: every browser that has WebGPU has them. Immediates are optional: Chrome 149 and later have them (and give a device 64 bytes without asking), Firefox did not as of August 2026, and nothing published says that Safari does. Without them, a browser gets the S column above, which is most of the gain.
+- **The WGSL feature is not queried.** emdawnwebgpu answers `HasWGSLLanguageFeature` by reading `navigator.gpu`, which Node does not have: the snapshot tests failed on it. A browser without immediates does not report `maxImmediateSize`, which emdawnwebgpu reads as 0, so the check on the limit is enough.
+
+Run again with the released archives, on the laptop, as the I column (spin load, 300 frames, orders KI and IK, `m158a-laptop-spin.json`):
+
+| Laptop, `skia-wasm-m158a` | canvaskit-wasm | skia-wasm |
+| --- | ---: | ---: |
+| 10,000 rounded rects | 6.50 | 5.49 |
+| 1,000 shader rects | 2.17 | 0.78 |
+| 200 animated paths | 1.16 | 0.43 |
+| 2,000 images | 1.56 | 1.51 |
+
+The same figures as B. The snapshot tests in Node and the browser test pass on it unchanged.
 
 ## How it was measured
 
@@ -131,6 +220,18 @@ yarn bench --target=android --serial=<serial> \
 yarn bench-report bench/results/desktop.json
 ```
 
+With the pinned archives (`skia-wasm-m158a`), I already has both features. The variants S, M and B of December 1 need a Skia built with [bench/graphite-wasm-caps.patch](./bench/graphite-wasm-caps.patch) instead, on the patches of `skia-wasm-m158`. In a React Native Skia checkout from before commit `f7dfc1b`, where `yarn build-skia wasm` has run (so that Skia's own patches are applied), apply it to `externals/skia`, rebuild `libskia.wasm.a` with `ninja -C out/wasm/wasm32 libskia.wasm.a`, and copy it as `lib/libskia.a` into a copy of the archives. Then build the bench against that copy and run it without `yarn bench`, which would build again against the pinned archives:
+
+```sh
+SKIA_WASM_ARCHIVES=<patched copy> yarn build-bench
+npx tsx scripts/run-bench.ts --load=spin --profile=0 --frames=300 --orders=KIB,BIK,IBK
+npx tsx scripts/run-bench.ts --orders=ISMB,BMSI --profile=0
+npx tsx scripts/run-bench.ts --target=android --serial=<serial> \
+  --preheat=45 --cool=none --load=spin --profile=0 --frames=300 --warmup=60 --orders=KIB,BIK
+```
+
+Without that patch, S, M and B run as I: nothing reads the switch.
+
 The runs reported here:
 
 | File in `bench/results/` | |
@@ -140,6 +241,12 @@ The runs reported here:
 | `phone-first-seconds.json` | The phone on a cool start, one variant per page |
 | `phone-sustained.json` | The phone kept hot |
 | `phone-unsorted-spin.json`, `phone-unsorted-paced.json` | The first session on the phone, with variants measured under different clock limits: frame rates and allocation only |
+| `caps-laptop-spin.json` | December 1: the laptop rows of K, I and B |
+| `caps-phone-sustained-kib.json` | December 1: the phone rows of K, I and B |
+| `caps-laptop-paced.json` | December 1: I, S, M and B on the laptop |
+| `caps-phone-sustained.json` | December 1: I, S, M and B on the phone, under clock limits that moved |
+| `caps-laptop-calls.json` | December 1: a short run for the counts of `createBindGroup` |
+| `m158a-laptop-spin.json` | December 1: K and I on the laptop with the released archives `skia-wasm-m158a` |
 
 ## Earlier: the display list against per-call bindings
 

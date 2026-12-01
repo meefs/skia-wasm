@@ -3,6 +3,18 @@ title: Getting started
 description: From a canvas to a first frame.
 ---
 
+Skia Wasm draws with Skia's Graphite renderer, on WebGPU. Compared with CanvasKit (canvaskit-wasm), in main-thread time per frame (M5 Max, Chrome 158) and in download size:
+
+| | CanvasKit | Skia Wasm | |
+| --- | ---: | ---: | --- |
+| 10,000 rounded rects | 6.39 ms | 5.68 ms | **1.1x faster** |
+| 1,000 rects with a runtime shader | 2.11 ms | 0.78 ms | **2.7x faster** |
+| 200 animated paths | 1.08 ms | 0.42 ms | **2.6x faster** |
+| 2,000 images | 1.50 ms | 1.53 ms | **Same** |
+| Download, Brotli | 2.42 MB | 1.56 MB | **35% smaller** |
+
+[Performance](./performance.mdx) has the details.
+
 ## What you need
 
 - **WebGPU.** In a browser, or [headless](./headless.mdx): in Node with Dawn's bindings, and in Deno.
@@ -80,4 +92,4 @@ const surface = sk.surface(canvas);
 ## Next
 
 - [Conventions](./conventions.mdx): the few rules that the whole API follows.
-- The [examples](./index.mdx): each one runs live above its code.
+- The examples, in the sidebar: each one runs live above its code. Start with the [showcase](./breathe.mdx) or with the [basics](./first-frame.mdx).

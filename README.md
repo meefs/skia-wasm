@@ -6,7 +6,32 @@ Skia's Graphite renderer runs on a `GPUDevice` of yours, through Dawn's WebGPU b
 
 **This is experimental.** There is no stable API yet: the package is at 0.x, and a new minor version can change it. The API is in the style of CanvasKit: a canvas, paints and paths.
 
-**Documentation:** [wcandillon.github.io/skia-wasm](https://wcandillon.github.io/skia-wasm/docs/). Two short guides ([getting started](https://wcandillon.github.io/skia-wasm/docs/getting-started/) and [conventions](https://wcandillon.github.io/skia-wasm/docs/conventions/)), a [headless](https://wcandillon.github.io/skia-wasm/docs/headless/) guide, then examples that run live above their code.
+**Documentation:** [wcandillon.github.io/skia-wasm](https://wcandillon.github.io/skia-wasm/docs/). Two short guides ([getting started](https://wcandillon.github.io/skia-wasm/docs/getting-started/) and [conventions](https://wcandillon.github.io/skia-wasm/docs/conventions/)), a [headless](https://wcandillon.github.io/skia-wasm/docs/headless/) guide, a page on [performance](https://wcandillon.github.io/skia-wasm/docs/performance/), then examples that run live above their code.
+
+## Performance
+
+Against canvaskit-wasm 0.41.1, the "full" build that React Native Skia draws with on the web. Milliseconds of main thread per frame, every item animated on every frame (M5 Max, Chrome 158):
+
+| Scene | canvaskit-wasm | skia-wasm | |
+| --- | ---: | ---: | --- |
+| 10,000 rounded rects | 6.39 | 5.68 | **1.1x faster** |
+| 1,000 rects with a runtime shader | 2.11 | 0.78 | **2.7x faster** |
+| 200 animated paths | 1.08 | 0.42 | **2.6x faster** |
+| 2,000 images | 1.50 | 1.53 | **Same** |
+
+On a Galaxy S25 Edge kept hot, the 10,000 rects run at 58 frames per second, against 55 for canvaskit-wasm. [BENCHMARK.md](./BENCHMARK.md) has the method and the other figures.
+
+Most of it comes from storage buffers, which batch thousands of draws into a few instanced ones, in every browser with WebGPU. Immediates, where the browser has them (Chrome 149 and later), add the rest.
+
+It is also a smaller download. The wasm and the JavaScript that loads it:
+
+| | Raw | gzip | Brotli |
+| --- | ---: | ---: | ---: |
+| canvaskit-wasm, full | 7.83 MB | 3.13 MB | 2.42 MB |
+| canvaskit-wasm, default | 6.95 MB | 2.80 MB | 2.17 MB |
+| skia-wasm | 5.82 MB | 2.08 MB | 1.56 MB |
+
+That is with paragraphs and HarfBuzz shaping, and PNG, JPEG and WebP encoding. Skottie and SVG documents are left out.
 
 ## Installing
 
@@ -82,7 +107,7 @@ Left out for now: vertices and atlases, placeholders and font fallback in paragr
 - `tests/`: a page with a tile per feature, checked by reading pixels back with WebGPU.
 - `src/__tests__/`: scenes drawn by the built package in Node, on Dawn ([webgpu](https://www.npmjs.com/package/webgpu)), and compared by jest with the PNGs of `src/__tests__/snapshots`.
 - `bench/`: four scenes drawn by `canvaskit-wasm` and by this library, in Chrome on this machine or on a phone over adb. `bench/results/` holds the runs that [BENCHMARK.md](./BENCHMARK.md) reports.
-- `docs/`: the documentation site: two guides, then examples. Its home page is drawn by the library: Skia draws the page into two textures and a WebGPU pass draws a ribbon between them, over the page and behind the word "skia", the subtitle and the buttons (`docs/hero/hero.ts`). `docs/examples/` holds one module per example, type checked and linted with the rest of the repository. The site itself is a standalone project (`cd docs && yarn install && yarn dev`).
+- `docs/`: the documentation site: two guides, then examples. Its home page is drawn by the library: Skia draws the page into two textures and a WebGPU pass draws a ribbon between them, over the page and behind the word "Skia", the subtitle and the buttons (`docs/hero/hero.ts`). `docs/examples/` holds one module per example, type checked and linted with the rest of the repository. The site itself is a standalone project (`cd docs && yarn install && yarn dev`).
 
 An earlier version also had a retained API, a display list: a scene recorded once as a program, and animated by writing numbers into a block of wasm memory. It was removed because it cost the same as the calls it replaced, on every scene measured. BENCHMARK.md has the figures, and the last commit with the code is `e1c6a31`.
 
@@ -133,7 +158,7 @@ emdawnwebgpu/    WebGPU headers and JS library, generated from the pinned Dawn
 metadata.json    Emscripten version, flags and defines a consumer has to match
 ```
 
-`binaries.json` pins one build by URL and SHA-256: an asset of a `skia-wasm-*` [release of React Native Skia](https://github.com/wcandillon/react-native-skia/releases/tag/skia-wasm-m158). `scripts/skia.ts` downloads it once, checks it and unpacks it in the user cache. To link a local build instead:
+`binaries.json` pins one build by URL and SHA-256: an asset of a `skia-wasm-*` [release of React Native Skia](https://github.com/wcandillon/react-native-skia/releases/tag/skia-wasm-m158a). `scripts/skia.ts` downloads it once, checks it and unpacks it in the user cache. To link a local build instead:
 
 ```sh
 export SKIA_WASM_ARCHIVES=/path/to/react-native-skia/packages/skia/libs/wasm
@@ -145,6 +170,7 @@ Dawn itself is not in the archives. The browser implements WebGPU; `emdawnwebgpu
 
 ## Notes on this build of Skia
 
+- Storage buffers and immediates are on, where Skia turns them off in wasm builds: storage buffers whenever the device has four per stage, immediates whenever it reports `maxImmediateSize` (Chrome 149 and later). React Native Skia's `graphite-wasm-storage-buffers-immediates.patch` does it, from `skia-wasm-m158a` on.
 - The Graphite context is created without a tick function, so it never blocks: no Asyncify, no JSPI. Synchronous readbacks are not available; GPU work completes from the browser's event loop.
 - Graphite only draws GPU images. A CPU image needs `SkImages::TextureFromImage()`.
 - There are no system fonts. Typefaces come from bytes, through `SkFontMgr_New_Custom_Empty()`.

@@ -3,10 +3,10 @@ title: Headless
 description: Draw without a page, in Node on Dawn, and save the result as a PNG.
 ---
 
-skia-wasm draws on any `GPUDevice`, not only the one of a page. Outside a browser, a WebGPU implementation provides it:
+Skia Wasm draws on any `GPUDevice`, not only the one of a page. Outside a browser, a WebGPU implementation provides it:
 
 - **Node**, with [Dawn's bindings](https://www.npmjs.com/package/webgpu) (the `webgpu` package). This is how the pixel tests of this repository run, and it works well.
-- **Deno**, which implements WebGPU with [wgpu](https://wgpu.rs). It is expected to work well too: wgpu is also the implementation of Firefox, where skia-wasm runs.
+- **Deno**, which implements WebGPU with [wgpu](https://wgpu.rs). It is expected to work well too: wgpu is also the implementation of Firefox, where Skia Wasm runs.
 
 There is no canvas to draw to: draw to an offscreen surface, or to a `GPUTexture` of yours, then read its pixels or encode them.
 

@@ -30,6 +30,58 @@ const PROFILE = params.get("profile") !== "0";
 // before that happens (one variant per page, on a cool phone), or the phone
 // is brought there first and every figure is taken after.
 const PREHEAT = Number(params.get("preheat") ?? 0);
+// EXPERIMENT: Graphite caps that skia-wasm leaves off, per variant of I.
+const capsVariants: Record<
+  string,
+  { storageBuffers: boolean; immediates: boolean }
+> = {
+  S: { storageBuffers: true, immediates: false },
+  M: { storageBuffers: false, immediates: true },
+  B: { storageBuffers: true, immediates: true },
+};
+// EXPERIMENT: the WebGPU calls of one frame, counted on the reference frame
+// only, so that the wrappers cost nothing to the frames that are timed.
+const CountedPassMethods = [
+  "setPipeline",
+  "setBindGroup",
+  "setVertexBuffer",
+  "setIndexBuffer",
+  "setImmediates",
+  "draw",
+  "drawIndexed",
+  "drawIndirect",
+  "drawIndexedIndirect",
+] as const;
+const countCalls = () => {
+  const counts: Record<string, number> = {};
+  const restore: (() => void)[] = [];
+  const wrap = (proto: object, name: string, key: string) => {
+    const target = proto as Record<string, unknown>;
+    const original = target[name];
+    if (typeof original !== "function") {
+      return;
+    }
+    target[name] = function (this: unknown, ...args: unknown[]) {
+      counts[key] = (counts[key] ?? 0) + 1;
+      return (original as (...a: unknown[]) => unknown).apply(this, args);
+    };
+    restore.push(() => {
+      target[name] = original;
+    });
+  };
+  for (const name of CountedPassMethods) {
+    wrap(GPURenderPassEncoder.prototype, name, name);
+  }
+  wrap(GPUQueue.prototype, "writeBuffer", "writeBuffer");
+  wrap(GPUQueue.prototype, "submit", "submit");
+  wrap(GPUCommandEncoder.prototype, "beginRenderPass", "beginRenderPass");
+  wrap(GPUDevice.prototype, "createBindGroup", "createBindGroup");
+  wrap(GPUDevice.prototype, "createBuffer", "createBuffer");
+  return () => {
+    restore.forEach((undo) => undo());
+    return counts;
+  };
+};
 // One animation step per frame, whatever the refresh rate: every variant
 // draws the same sequence of frames.
 const STEP = 1000 / 60;
@@ -76,6 +128,8 @@ export interface VariantResult {
   allocation: number | null;
   /** Mean color of a 16x16 grid over the reference frame. */
   signature: number[];
+  /** EXPERIMENT: the WebGPU calls of the reference frame. */
+  calls: Record<string, number>;
 }
 
 const distribution = (samples: Float64Array): Distribution => {
@@ -143,7 +197,19 @@ const run = async () => {
   if (!adapter) {
     throw new Error("No WebGPU adapter.");
   }
-  const device = await adapter.requestDevice();
+  // EXPERIMENT: immediates are a limit of their own, 0 unless requested.
+  const adapterImmediates = (
+    adapter.limits as unknown as { maxImmediateSize?: number }
+  ).maxImmediateSize;
+  const device = await adapter.requestDevice(
+    adapterImmediates
+      ? {
+          requiredLimits: {
+            maxImmediateSize: adapterImmediates,
+          } as Record<string, number>,
+        }
+      : undefined
+  );
   const gpuErrors: string[] = [];
   device.addEventListener("uncapturederror", (event) => {
     gpuErrors.push(event.error.message);
@@ -159,6 +225,28 @@ const run = async () => {
   // CanvasKit draws them on its own.
   const surface = sk.surface(gpuCanvas, { pixelRatio: 1 });
   surface.setClearColor(1, 1, 1, 1);
+
+  // EXPERIMENT: the variants of I with Graphite caps that skia-wasm leaves
+  // off, each on a module of its own (one context per module). The patched
+  // DawnCaps reads globalThis.__skiaGraphiteCaps when the context is made.
+  const capsHolder = globalThis as unknown as {
+    __skiaGraphiteCaps?: (typeof capsVariants)[string];
+  };
+  const capsSkia: Record<string, Skia> = {};
+  const capsSurfaces: Record<string, ReturnType<Skia["surface"]>> = {};
+  for (const id of order) {
+    const caps = capsVariants[id];
+    if (caps && !capsSkia[id]) {
+      capsHolder.__skiaGraphiteCaps = caps;
+      capsSkia[id] = await Skia.init({
+        device,
+        module: new URL("../dist/lib/skia-wasm.js", location.href).href,
+      });
+      delete capsHolder.__skiaGraphiteCaps;
+      capsSurfaces[id] = capsSkia[id].surface(gpuCanvas, { pixelRatio: 1 });
+      capsSurfaces[id].setClearColor(1, 1, 1, 1);
+    }
+  }
 
   // Four 32x32 textures for the image scene.
   const texturePixels: Uint8Array[] = [];
@@ -230,6 +318,16 @@ const run = async () => {
     timerResolutionMs: timerResolution(),
     profiler: PROFILE && hooks.benchProfile !== undefined,
     displayIntervalMs: interval,
+    // EXPERIMENT: what the caps variants depend on.
+    limits: {
+      maxImmediateSize: (device.limits as unknown as Record<string, number>)
+        .maxImmediateSize,
+      maxStorageBuffersPerShaderStage:
+        device.limits.maxStorageBuffersPerShaderStage,
+      immediateAddressSpace: navigator.gpu.wgslLanguageFeatures.has(
+        "immediate_address_space"
+      ),
+    },
     load: LOAD,
     order: order.join(","),
     frames: FRAMES,
@@ -356,8 +454,11 @@ const run = async () => {
 
     // The same frame for every variant, read back in the task that drew it.
     let signature: number[] | null = null;
+    let calls: Record<string, number> = {};
     await frames(1, () => {
+      const stopCounting = countCalls();
       variant.frame(REFERENCE_FRAME * STEP, REFERENCE_FRAME);
+      calls = stopCounting();
       if (variant.readPixels) {
         // Not on the WebGPU canvas: the variant hands its pixels over.
         const pixels = variant.readPixels();
@@ -387,6 +488,7 @@ const run = async () => {
           ? Math.max(0, profiled.bytes - baseline.bytes) / FRAMES
           : null,
       signature,
+      calls,
     };
   };
 
@@ -413,11 +515,16 @@ const run = async () => {
     }
     const variants: VariantResult[] = [];
     for (const id of order) {
-      const make = scene.variants[id];
+      const make =
+        scene.variants[id] ?? (capsSkia[id] ? scene.variants.I : undefined);
       if (!make) {
         continue;
       }
-      const variant = make(env);
+      const variant = make(
+        capsSkia[id]
+          ? { ...env, sk: capsSkia[id], surface: capsSurfaces[id] }
+          : env
+      );
       variants.push(await measure(id, `${scene.id} ${id}`, variant));
       variant.dispose();
       await collect();

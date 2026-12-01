@@ -11,10 +11,30 @@ import { notFound } from 'next/navigation';
 import { getMDXComponents } from '@/components/mdx';
 import type { Metadata } from 'next';
 import { createRelativeLink } from 'fumadocs-ui/mdx';
-import { basePath, getPageImageUrl, gitConfig, githubUrl } from '@/lib/shared';
+import { basePath, firstDocRoute, getPageImageUrl, gitConfig, githubUrl } from '@/lib/shared';
+
+// /docs has no page of its own: it sends readers to the first guide. The site
+// is a static export, where redirect() only works once the JavaScript runs,
+// so docs/index.html carries a meta refresh (React hoists it into the head).
+const isDocsRoot = (slug: string[] | undefined) => !slug || slug.length === 0;
+
+function DocsRoot() {
+  const target = `${basePath}${firstDocRoute}/`;
+  return (
+    <DocsPage>
+      <meta httpEquiv="refresh" content={`0; url=${target}`} />
+      <DocsBody>
+        <p>
+          <a href={target}>Getting started</a>
+        </p>
+      </DocsBody>
+    </DocsPage>
+  );
+}
 
 export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
   const params = await props.params;
+  if (isDocsRoot(params.slug)) return <DocsRoot />;
   const page = source.getPage(params.slug);
   if (!page) notFound();
 
@@ -45,11 +65,12 @@ export default async function Page(props: PageProps<'/docs/[[...slug]]'>) {
 }
 
 export async function generateStaticParams() {
-  return source.generateParams();
+  return [{ slug: [] }, ...source.generateParams()];
 }
 
 export async function generateMetadata(props: PageProps<'/docs/[[...slug]]'>): Promise<Metadata> {
   const params = await props.params;
+  if (isDocsRoot(params.slug)) return {};
   const page = source.getPage(params.slug);
   if (!page) notFound();
 

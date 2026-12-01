@@ -1,7 +1,7 @@
 {
   "skia-graphite-wasm.zip": {
-    "url": "https://github.com/wcandillon/react-native-skia/releases/download/skia-wasm-m158/skia-graphite-wasm.zip",
-    "sha256": "7fc39624fa18cd44ac9c96b4b2dc53a26615fcf85af10a7d162c95ff8d4c1741",
-    "size": 13803088
+    "url": "https://github.com/wcandillon/react-native-skia/releases/download/skia-wasm-m158a/skia-graphite-wasm.zip",
+    "sha256": "1e6a54804185e1ae2d41b785b95a8699865a1d843fa7278af90afa167417d0a7",
+    "size": 13803131
   }
 }

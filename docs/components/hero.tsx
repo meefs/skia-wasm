@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import type { Hero as HeroHandle, HeroColor, HeroItem, HeroLayout, MountHero } from '@/hero/types';
-import { appDescription, appName, docsRoute, examplesRoute, githubUrl } from '@/lib/shared';
+import { appDescription, appName, examplesRoute, firstDocRoute, githubUrl } from '@/lib/shared';
 
 // Any CSS color as RGBA: the browser paints it and the pixel is read back,
 // whatever the notation the computed style uses.
@@ -136,7 +136,7 @@ export function Hero() {
       >
         Experimental: no stable API yet
       </p>
-      <h1 data-hero data-hero-front="skia" className={`text-6xl font-bold tracking-tight sm:text-8xl ${drawn}`}>
+      <h1 data-hero data-hero-front="Skia" className={`text-6xl font-bold tracking-tight sm:text-8xl ${drawn}`}>
         {appName}
       </h1>
       <p
@@ -150,7 +150,7 @@ export function Hero() {
       <div className="flex flex-row flex-wrap justify-center gap-3">
         <Link
           data-hero
-          href={docsRoute}
+          href={firstDocRoute}
           className={`rounded-full bg-fd-primary px-5 py-2 text-sm font-medium text-fd-primary-foreground ${drawn}`}
         >
           Read the docs
