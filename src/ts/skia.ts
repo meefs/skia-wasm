@@ -17,6 +17,7 @@ import type {
   SweepGradientOptions,
 } from "./effects";
 import type { BlendModeName } from "./enums";
+import { loadModule } from "./load";
 import { allocateString, lastError, readString } from "./module";
 import type { ModuleFactory, WasmModule } from "./module";
 import { NativeObject, ref, Scratch } from "./native";
@@ -263,14 +264,7 @@ export class Skia {
   }
 
   static async init(options: InitOptions) {
-    let factory: ModuleFactory;
-    if (typeof options.module === "function") {
-      factory = options.module;
-    } else {
-      const url =
-        options.module ?? new URL("./skia-wasm.js", import.meta.url).href;
-      factory = (await import(/* @vite-ignore */ url)).default;
-    }
+    const factory = await loadModule(options.module);
     const module = await factory();
     if (!module._sk_init(module.WebGPU.importJsDevice(options.device))) {
       throw new Error(lastError(module));

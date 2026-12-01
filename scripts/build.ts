@@ -31,10 +31,12 @@ const declarations = () => {
     { stdio: "inherit" }
   );
   // tsc reads a declaration file, and does not copy it.
-  fs.copyFileSync(
-    path.join(PackageRoot, "src", "ts", "skia-wasm.d.ts"),
-    path.join(Lib, "skia-wasm.d.ts")
-  );
+  for (const file of ["skia-wasm.d.ts", "skia-wasm.react-native.d.ts"]) {
+    fs.copyFileSync(
+      path.join(PackageRoot, "src", "ts", file),
+      path.join(Lib, file)
+    );
+  }
   const emitted = fs.readdirSync(Lib).filter((file) => file.endsWith(".d.ts"));
   for (const file of emitted) {
     const declaration = path.join(Lib, file);
@@ -97,6 +99,12 @@ run(async () => {
     path.join(PackageRoot, "src", "ts", "index.ts"),
     path.join(Lib, "index.js"),
     { published: true }
+  );
+  // What Metro, React Native's bundler, gets: see load.react-native.ts.
+  await bundle(
+    path.join(PackageRoot, "src", "ts", "index.ts"),
+    path.join(Lib, "index.react-native.js"),
+    { published: true, reactNative: true }
   );
   declarations();
   await licenses();

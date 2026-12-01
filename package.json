@@ -33,10 +33,12 @@
   "exports": {
     ".": {
       "types": "./dist/lib/index.d.ts",
+      "react-native": "./dist/lib/index.react-native.js",
       "default": "./dist/lib/index.js"
     },
     "./skia-wasm.js": {
       "types": "./dist/lib/skia-wasm.d.ts",
+      "react-native": "./dist/lib/skia-wasm.react-native.js",
       "default": "./dist/lib/skia-wasm.js"
     },
     "./skia-wasm.wasm": "./dist/lib/skia-wasm.wasm",

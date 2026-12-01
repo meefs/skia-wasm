@@ -67,10 +67,45 @@ export const link = async (options: LinkOptions) => {
   ];
   execFileSync(path.join(emscripten, "em++"), args, { stdio: "inherit" });
   fs.rmSync(unity);
+  withoutImportMeta(output, options.name);
   for (const file of [`${options.name}.js`, `${options.name}.wasm`]) {
     report(path.join(directory, file));
   }
   return output;
+};
+
+/**
+ * Writes <name>.react-native.js, the module without import.meta: Metro, the
+ * bundler of React Native, cannot parse it, and Emscripten no longer has a
+ * setting for that (USE_ES6_IMPORT_META=0). Emscripten reads it in two
+ * places: the URL of the script, and the default URL of the .wasm. Without
+ * it, the .wasm is looked for next to the page, unless the module is given
+ * locateFile or wasmBinary. skia-wasm.js itself is left as it is.
+ */
+const withoutImportMeta = (file: string, name: string) => {
+  const replacements: [string, string][] = [
+    [
+      "var _scriptName = import.meta.url;",
+      'var _scriptName = typeof document != "undefined" && document.currentScript ? document.currentScript.src : undefined;',
+    ],
+    [
+      `return new URL("${name}.wasm",import.meta.url).href`,
+      `return locateFile("${name}.wasm")`,
+    ],
+  ];
+  let source = fs.readFileSync(file, "utf8");
+  for (const [from, to] of replacements) {
+    if (!source.includes(from)) {
+      throw new Error(`${path.basename(file)} no longer has: ${from}`);
+    }
+    source = source.replace(from, to);
+  }
+  if (source.includes("import.meta")) {
+    throw new Error(`${path.basename(file)} still reads import.meta.`);
+  }
+  const output = path.join(path.dirname(file), `${name}.react-native.js`);
+  fs.writeFileSync(output, source);
+  report(output);
 };
 
 /**
@@ -80,7 +115,15 @@ export const link = async (options: LinkOptions) => {
 export const bundle = async (
   entry: string,
   output: string,
-  { published = false } = {}
+  {
+    published = false,
+    reactNative = false,
+  }: {
+    published?: boolean;
+    // The build for React Native's bundler: src/ts/load.react-native.ts in
+    // place of load.ts, next to skia-wasm.react-native.js.
+    reactNative?: boolean;
+  } = {}
 ) => {
   await build({
     entryPoints: [entry],
@@ -89,6 +132,19 @@ export const bundle = async (
     format: "esm",
     target: "es2022",
     sourcemap: published ? "linked" : "inline",
+    external: ["./skia-wasm.react-native.js"],
+    plugins: reactNative
+      ? [
+          {
+            name: "react-native",
+            setup(builder) {
+              builder.onResolve({ filter: /^\.\/load$/ }, (args) => ({
+                path: path.join(args.resolveDir, "load.react-native.ts"),
+              }));
+            },
+          },
+        ]
+      : [],
     logLevel: "warning",
   });
   report(output);
