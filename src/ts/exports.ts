@@ -549,6 +549,685 @@ export interface Exports {
   _sk_path_trim(path: number, start: number, stop: number): number;
   _sk_path_length(path: number): number;
   _sk_path_point_at(path: number, distance: number): number;
+  // recorder.cpp
+  _sk_recorder_new(): number;
+  _sk_recorder_delete(recorder: number): void;
+  _sk_recorder_id(recorder: number): number;
+  _sk_recorder_draw(recorder: number, draw: number, props: number): number;
+  _sk_recorder_command(recorder: number, op: number): number;
+  _sk_recorder_push(
+    recorder: number,
+    push: number,
+    nodeType: number,
+    props: number,
+    children: number
+  ): number;
+  _sk_recorder_save_paint(
+    recorder: number,
+    props: number,
+    standalone: number
+  ): number;
+  _sk_recorder_save_group(recorder: number, props: number): number;
+  _sk_recorder_draw_box(
+    recorder: number,
+    props: number,
+    shadows: number
+  ): number;
+  _sk_recorder_take_shared_values(recorder: number, out: number): number;
+  _sk_recorder_apply_updates(recorder: number, values: number): number;
+  _sk_recorder_read_shared_values(recorder: number): number;
+  _sk_recorder_is_ready(recorder: number): number;
+  _sk_recorder_play(recorder: number, canvas: number): number;
+  _sk_recorder_make_picture(recorder: number): number;
+  // rn_canvas.cpp
+  _sk_canvas_draw_drrect(
+    canvas: number,
+    outer: number,
+    inner: number,
+    paint: number
+  ): void;
+  _sk_canvas_draw_image_sampled(
+    canvas: number,
+    image: number,
+    x: number,
+    y: number,
+    filter: number,
+    mipmap: number,
+    B: number,
+    C: number,
+    paint: number
+  ): void;
+  _sk_canvas_draw_image_rect_sampled(
+    canvas: number,
+    image: number,
+    src: number,
+    dst: number,
+    filter: number,
+    mipmap: number,
+    B: number,
+    C: number,
+    fast: number,
+    paint: number
+  ): void;
+  _sk_canvas_draw_image_nine(
+    canvas: number,
+    image: number,
+    center: number,
+    dst: number,
+    filter: number,
+    paint: number
+  ): void;
+  _sk_canvas_draw_vertices(
+    canvas: number,
+    vertices: number,
+    mode: number,
+    paint: number
+  ): number;
+  _sk_canvas_draw_patch(
+    canvas: number,
+    cubics: number,
+    colors: number,
+    texs: number,
+    mode: number,
+    paint: number
+  ): number;
+  _sk_canvas_draw_atlas(
+    canvas: number,
+    image: number,
+    rects: number,
+    xforms: number,
+    colors: number,
+    count: number,
+    mode: number,
+    filter: number,
+    mipmap: number,
+    B: number,
+    C: number,
+    paint: number
+  ): number;
+  _sk_canvas_snapshot(canvas: number): number;
+  _sk_picture_serialize(picture: number): number;
+  _sk_picture_from_data(bytes: number, length: number): number;
+  // rn_effects.cpp
+  _sk_shader_linear_gradient_rn(
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+    colors: number,
+    positions: number,
+    count: number,
+    tileMode: number,
+    matrix: number,
+    flags: number
+  ): number;
+  _sk_shader_radial_gradient_rn(
+    cx: number,
+    cy: number,
+    radius: number,
+    colors: number,
+    positions: number,
+    count: number,
+    tileMode: number,
+    matrix: number,
+    flags: number
+  ): number;
+  _sk_shader_conical_gradient_rn(
+    x0: number,
+    y0: number,
+    r0: number,
+    x1: number,
+    y1: number,
+    r1: number,
+    colors: number,
+    positions: number,
+    count: number,
+    tileMode: number,
+    matrix: number,
+    flags: number
+  ): number;
+  _sk_shader_sweep_gradient_rn(
+    cx: number,
+    cy: number,
+    start: number,
+    end: number,
+    colors: number,
+    positions: number,
+    count: number,
+    tileMode: number,
+    matrix: number,
+    flags: number
+  ): number;
+  _sk_color_filter_blend_rn(color: number, mode: number): number;
+  _sk_image_filter_compose_rn(outer: number, inner: number): number;
+  _sk_image_filter_blur_rn(
+    sigmaX: number,
+    sigmaY: number,
+    tileMode: number,
+    input: number,
+    crop: number
+  ): number;
+  _sk_image_filter_color_filter_rn(
+    filter: number,
+    input: number,
+    crop: number
+  ): number;
+  _sk_image_filter_offset_rn(
+    dx: number,
+    dy: number,
+    input: number,
+    crop: number
+  ): number;
+  _sk_image_filter_displacement_map_rn(
+    channelX: number,
+    channelY: number,
+    scale: number,
+    displacement: number,
+    input: number,
+    crop: number
+  ): number;
+  _sk_image_filter_shader_rn(
+    shader: number,
+    dither: number,
+    crop: number
+  ): number;
+  _sk_image_filter_blend_rn(
+    mode: number,
+    background: number,
+    foreground: number,
+    crop: number
+  ): number;
+  _sk_image_filter_drop_shadow_rn(
+    dx: number,
+    dy: number,
+    sigmaX: number,
+    sigmaY: number,
+    color: number,
+    shadowOnly: number,
+    input: number,
+    crop: number
+  ): number;
+  _sk_image_filter_morphology_rn(
+    erode: number,
+    radiusX: number,
+    radiusY: number,
+    input: number,
+    crop: number
+  ): number;
+  _sk_image_filter_arithmetic(
+    k1: number,
+    k2: number,
+    k3: number,
+    k4: number,
+    enforcePremul: number,
+    background: number,
+    foreground: number,
+    crop: number
+  ): number;
+  _sk_image_filter_crop(rect: number, tileMode: number, input: number): number;
+  _sk_image_filter_empty(): number;
+  _sk_image_filter_image(
+    image: number,
+    src: number,
+    dst: number,
+    filterMode: number,
+    mipmapMode: number
+  ): number;
+  _sk_image_filter_magnifier(
+    lens: number,
+    zoom: number,
+    inset: number,
+    filterMode: number,
+    mipmapMode: number,
+    input: number,
+    crop: number
+  ): number;
+  _sk_image_filter_matrix_convolution(
+    kernelWidth: number,
+    kernelHeight: number,
+    kernel: number,
+    gain: number,
+    bias: number,
+    offsetX: number,
+    offsetY: number,
+    tileMode: number,
+    convolveAlpha: number,
+    input: number,
+    crop: number
+  ): number;
+  _sk_image_filter_matrix_transform_rn(
+    matrix: number,
+    filterMode: number,
+    mipmapMode: number,
+    input: number
+  ): number;
+  _sk_image_filter_merge(filters: number, count: number, crop: number): number;
+  _sk_image_filter_picture(picture: number, target: number): number;
+  _sk_image_filter_tile(src: number, dst: number, input: number): number;
+  _sk_image_filter_lighting(
+    light: number,
+    specular: number,
+    geometry: number,
+    color: number,
+    surfaceScale: number,
+    k: number,
+    shininess: number,
+    input: number,
+    crop: number
+  ): number;
+  // rn_image.cpp
+  _sk_image_make_shader(
+    image: number,
+    tileX: number,
+    tileY: number,
+    filter: number,
+    mipmap: number,
+    B: number,
+    C: number,
+    matrix: number
+  ): number;
+  _sk_image_is_opaque(image: number): number;
+  // rn_paint.cpp
+  _sk_paint_color(paint: number): number;
+  _sk_paint_stroke_cap(paint: number): number;
+  _sk_paint_stroke_join(paint: number): number;
+  _sk_paint_stroke_miter(paint: number): number;
+  _sk_paint_stroke_width(paint: number): number;
+  _sk_paint_assign(paint: number, source: number): void;
+  _sk_paint_reset(paint: number): void;
+  _sk_paint_set_blend_mode_rn(paint: number, mode: number): void;
+  // rn_paragraph.cpp
+  _sk_rn_paragraph_builder_new(
+    style: number,
+    strings: number,
+    fonts: number
+  ): number;
+  _sk_rn_paragraph_builder_delete(builder: number): void;
+  _sk_rn_paragraph_builder_push(
+    builder: number,
+    style: number,
+    strings: number,
+    foreground: number,
+    background: number
+  ): number;
+  _sk_rn_paragraph_builder_pop(builder: number): void;
+  _sk_rn_paragraph_builder_add_text(
+    builder: number,
+    text: number,
+    byteLength: number
+  ): void;
+  _sk_rn_paragraph_builder_add_placeholder(
+    builder: number,
+    width: number,
+    height: number,
+    alignment: number,
+    baseline: number,
+    offset: number
+  ): void;
+  _sk_rn_paragraph_builder_reset(builder: number): void;
+  _sk_rn_paragraph_builder_build(builder: number): number;
+  _sk_rn_paragraph_delete(paragraph: number): void;
+  _sk_rn_paragraph_layout(paragraph: number, width: number): void;
+  _sk_rn_paragraph_paint(
+    paragraph: number,
+    canvas: number,
+    x: number,
+    y: number
+  ): void;
+  _sk_rn_paragraph_metrics(object: number): number;
+  _sk_rn_paragraph_position_at(paragraph: number, x: number, y: number): number;
+  _sk_rn_paragraph_rects_for_range(
+    paragraph: number,
+    start: number,
+    end: number
+  ): number;
+  _sk_rn_paragraph_rects_for_placeholders(paragraph: number): number;
+  _sk_rn_paragraph_line_metrics(paragraph: number): number;
+  _sk_rn_paragraph_path(object: number, lineNumber: number): number;
+  _sk_rn_paragraph_visit(object: number): number;
+  _sk_rn_paragraph_visit_fonts(): number;
+  // rn_path.cpp
+  _sk_path_count_points(path: number): number;
+  _sk_path_point(path: number, index: number): number;
+  _sk_path_last_point(path: number): number;
+  _sk_path_fill_type(path: number): number;
+  _sk_path_is_volatile(path: number): number;
+  _sk_path_equals(one: number, two: number): number;
+  _sk_path_is_interpolatable(one: number, two: number): number;
+  _sk_path_weighted(one: number, two: number, weight: number): number;
+  _sk_path_commands(path: number): number;
+  _sk_path_commands_data(): number;
+  _sk_path_from_commands(commands: number, count: number): number;
+  _sk_path_from_text(text: number, x: number, y: number, font: number): number;
+  _sk_path_stroke_rn(
+    path: number,
+    width: number,
+    cap: number,
+    join: number,
+    miter: number,
+    precision: number
+  ): number;
+  _sk_path_trim_rn(
+    path: number,
+    start: number,
+    stop: number,
+    complement: number
+  ): number;
+  _sk_path_dash(path: number, on: number, off: number, phase: number): number;
+  _sk_path_as_winding(path: number): number;
+  _sk_path_detach(path: number): number;
+  _sk_path_r_move_to(path: number, dx: number, dy: number): void;
+  _sk_path_r_line_to(path: number, dx: number, dy: number): void;
+  _sk_path_r_quad_to(
+    path: number,
+    dx1: number,
+    dy1: number,
+    dx2: number,
+    dy2: number
+  ): void;
+  _sk_path_r_conic_to(
+    path: number,
+    dx1: number,
+    dy1: number,
+    dx2: number,
+    dy2: number,
+    weight: number
+  ): void;
+  _sk_path_r_cubic_to(
+    path: number,
+    dx1: number,
+    dy1: number,
+    dx2: number,
+    dy2: number,
+    dx3: number,
+    dy3: number
+  ): void;
+  _sk_path_arc_to_oval(
+    path: number,
+    rect: number,
+    start: number,
+    sweep: number,
+    forceMoveTo: number
+  ): void;
+  _sk_path_arc_to_rotated(
+    path: number,
+    rx: number,
+    ry: number,
+    rotation: number,
+    small: number,
+    ccw: number,
+    x: number,
+    y: number
+  ): void;
+  _sk_path_r_arc_to(
+    path: number,
+    rx: number,
+    ry: number,
+    rotation: number,
+    small: number,
+    ccw: number,
+    dx: number,
+    dy: number
+  ): void;
+  _sk_path_add_rect_rn(path: number, rect: number, ccw: number): void;
+  _sk_path_add_oval_rn(
+    path: number,
+    rect: number,
+    ccw: number,
+    startIndex: number
+  ): void;
+  _sk_path_add_rrect_rn(path: number, rrect: number, ccw: number): void;
+  _sk_path_add_circle_rn(
+    path: number,
+    x: number,
+    y: number,
+    radius: number,
+    ccw: number
+  ): void;
+  _sk_path_add_arc_rn(
+    path: number,
+    rect: number,
+    start: number,
+    sweep: number
+  ): void;
+  _sk_path_add_path_rn(
+    path: number,
+    other: number,
+    matrix: number,
+    extend: number
+  ): void;
+  _sk_path_set_is_volatile(path: number, isVolatile: number): void;
+  _sk_path_transform_rn(path: number, matrix: number): void;
+  _sk_contour_measure_iter_new(
+    path: number,
+    forceClosed: number,
+    resScale: number
+  ): number;
+  _sk_contour_measure_iter_delete(iterator: number): void;
+  _sk_contour_measure_iter_next(iterator: number): number;
+  _sk_contour_measure_length(measure: number): number;
+  _sk_contour_measure_is_closed(measure: number): number;
+  _sk_contour_measure_pos_tan(measure: number, distance: number): number;
+  _sk_contour_measure_segment(
+    measure: number,
+    start: number,
+    stop: number,
+    startWithMoveTo: number
+  ): number;
+  // rn_path_effect.cpp
+  _sk_path_effect_line_2d(width: number, matrix: number): number;
+  _sk_path_effect_path_2d(matrix: number, path: number): number;
+  // rn_runtime_effect.cpp
+  _sk_runtime_effect_make(sksl: number, kind: number): number;
+  _sk_runtime_effect_source(effect: number): number;
+  _sk_runtime_effect_uniform_count(effect: number): number;
+  _sk_runtime_effect_uniform_size(effect: number): number;
+  _sk_runtime_effect_uniform(effect: number, index: number): number;
+  _sk_runtime_effect_uniform_name(effect: number, index: number): number;
+  _sk_runtime_effect_make_shader(
+    effect: number,
+    values: number,
+    count: number,
+    children: number,
+    childCount: number,
+    matrix: number
+  ): number;
+  _sk_runtime_effect_image_filter(
+    effect: number,
+    uniforms: number,
+    childName: number,
+    input: number
+  ): number;
+  _sk_runtime_effect_image_filter_children(
+    effect: number,
+    uniforms: number,
+    maxSampleRadius: number,
+    names: number,
+    inputs: number,
+    count: number
+  ): number;
+  // rn_shape_blob.cpp
+  _sk_shape_blob_new(): number;
+  _sk_shape_blob_delete(blob: number): void;
+  _sk_shape_blob_set_atlas(
+    blob: number,
+    pixels: number,
+    width: number,
+    height: number
+  ): number;
+  _sk_shape_blob_set_vertices(
+    blob: number,
+    positions: number,
+    texs: number,
+    colors: number,
+    count: number
+  ): void;
+  _sk_shape_blob_draw(blob: number, canvas: number, paint: number): void;
+  // rn_skottie.cpp
+  _sk_skottie_make(
+    json: number,
+    length: number,
+    names: number,
+    bytes: number,
+    lengths: number,
+    count: number
+  ): number;
+  _sk_skottie_delete(object: number): void;
+  _sk_skottie_duration(object: number): number;
+  _sk_skottie_fps(object: number): number;
+  _sk_skottie_size(object: number): number;
+  _sk_skottie_version(object: number): number;
+  _sk_skottie_seek_frame(object: number, frame: number): number;
+  _sk_skottie_render(object: number, canvas: number, rect: number): void;
+  _sk_skottie_keys(object: number, kind: number): number;
+  _sk_skottie_key(index: number): number;
+  _sk_skottie_get_color(object: number, key: number): number;
+  _sk_skottie_set_color(object: number, key: number, rgba: number): number;
+  _sk_skottie_get_opacity(object: number, key: number): number;
+  _sk_skottie_set_opacity(object: number, key: number, opacity: number): number;
+  _sk_skottie_get_transform(object: number, key: number): number;
+  _sk_skottie_set_transform(object: number, key: number, v: number): number;
+  _sk_skottie_get_text(object: number, key: number): number;
+  _sk_skottie_get_text_size(object: number, key: number): number;
+  _sk_skottie_set_text(
+    object: number,
+    key: number,
+    text: number,
+    size: number
+  ): number;
+  _sk_skottie_set_color_slot(object: number, id: number, rgba: number): number;
+  _sk_skottie_set_scalar_slot(
+    object: number,
+    id: number,
+    value: number
+  ): number;
+  _sk_skottie_set_vec2_slot(
+    object: number,
+    id: number,
+    x: number,
+    y: number
+  ): number;
+  _sk_skottie_set_image_slot(object: number, id: number, asset: number): number;
+  _sk_skottie_set_text_slot(
+    object: number,
+    id: number,
+    typeface: number,
+    text: number,
+    values: number
+  ): number;
+  _sk_skottie_get_color_slot(object: number, id: number): number;
+  _sk_skottie_get_scalar_slot(object: number, id: number): number;
+  _sk_skottie_get_vec2_slot(object: number, id: number): number;
+  _sk_skottie_get_text_slot(object: number, id: number): number;
+  _sk_skottie_get_text_slot_text(object: number, id: number): number;
+  _sk_skottie_text_slot_typeface(object: number, id: number): number;
+  // rn_surface.cpp
+  _sk_surface_width(surface: number): number;
+  _sk_surface_height(surface: number): number;
+  _sk_surface_snapshot_rect(
+    surface: number,
+    left: number,
+    top: number,
+    right: number,
+    bottom: number
+  ): number;
+  _sk_surface_from_texture(cTexture: number): number;
+  _sk_offscreen_new_in(
+    width: number,
+    height: number,
+    displayP3: number
+  ): number;
+  // rn_svg.cpp
+  _sk_svg_make(
+    bytes: number,
+    length: number,
+    fontMgr: number,
+    names: number,
+    assets: number,
+    lengths: number,
+    count: number
+  ): number;
+  _sk_svg_size(svg: number): number;
+  _sk_canvas_draw_svg(
+    canvas: number,
+    svg: number,
+    width: number,
+    height: number
+  ): void;
+  // rn_text.cpp
+  _sk_font_size(font: number): number;
+  _sk_font_scale_x(font: number): number;
+  _sk_font_skew_x(font: number): number;
+  _sk_font_is_embolden(font: number): number;
+  _sk_font_set_hinting(font: number, hinting: number): void;
+  _sk_font_set_embedded_bitmaps(font: number, embeddedBitmaps: number): void;
+  _sk_font_set_linear_metrics(font: number, linearMetrics: number): void;
+  _sk_font_ref_typeface(font: number): number;
+  _sk_font_copy(font: number): number;
+  _sk_font_metrics_rn(font: number): number;
+  _sk_font_glyph_widths_paint(
+    font: number,
+    glyphs: number,
+    count: number,
+    paint: number,
+    widths: number
+  ): void;
+  _sk_font_intercepts(
+    font: number,
+    glyphs: number,
+    positions: number,
+    count: number,
+    top: number,
+    bottom: number
+  ): number;
+  _sk_typeface_glyphs(
+    typeface: number,
+    text: number,
+    byteLength: number,
+    glyphs: number,
+    capacity: number
+  ): number;
+  _sk_typeface_font_provider_new(): number;
+  _sk_typeface_font_provider_register(
+    provider: number,
+    typeface: number,
+    family: number
+  ): void;
+  _sk_font_mgr_count_families(manager: number): number;
+  _sk_font_mgr_family_name(manager: number, index: number): number;
+  _sk_font_mgr_match_family_style(
+    manager: number,
+    family: number,
+    weight: number,
+    width: number,
+    slant: number
+  ): number;
+  _sk_text_blob_from_glyph_ids(
+    glyphs: number,
+    count: number,
+    font: number
+  ): number;
+  _sk_text_blob_from_text_transforms(
+    text: number,
+    byteLength: number,
+    transforms: number,
+    count: number,
+    font: number
+  ): number;
+  // rn_vertices.cpp
+  _sk_vertices_new(
+    mode: number,
+    count: number,
+    positions: number,
+    texs: number,
+    colors: number,
+    indexCount: number,
+    indices: number
+  ): number;
+  _sk_vertices_bounds(vertices: number): number;
+  _sk_vertices_unique_id(vertices: number): number;
+  _sk_vertices_unref(vertices: number): void;
+  // rnskia.cpp
   // text.cpp
   _sk_typeface_from_data(bytes: number, length: number): number;
   _sk_typeface_family(typeface: number): number;

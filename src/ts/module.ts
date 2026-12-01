@@ -15,6 +15,13 @@ export interface WasmModule extends Exports {
     importJsDevice(device: GPUDevice): number;
     importJsTexture(texture: GPUTexture): number;
   };
+  /**
+   * Hands a JS value to wasm: a handle that an EM_VAL parameter takes over.
+   * React Native Skia's recorder reads its props this way (recorder.cpp).
+   */
+  Emval: {
+    toHandle(value: unknown): number;
+  };
   _malloc(bytes: number): number;
   _free(pointer: number): void;
 }
